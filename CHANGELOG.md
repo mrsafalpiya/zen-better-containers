@@ -6,7 +6,7 @@ Sine only offers an update when `updatedAt` in `theme.json` changes, so every re
 
 ## [Unreleased]
 
-## [0.1.0] - unreleased (Milestone 1: CSS-only core)
+## [0.1.0] - 2026-11-30 (Milestone 1: CSS-only core)
 
 ### Added
 - 30 container-ID slots (`mod.zcci.id_1` … `mod.zcci.id_30`). A slot holds a full CSS image value, e.g. `url("file:///C:/Icons/work.png")`, and shows on every tab of that container.

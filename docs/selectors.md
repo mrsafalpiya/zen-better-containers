@@ -1,6 +1,6 @@
 # Selectors and APIs, traced to source
 
-Everything the mod relies on from Zen or Firefox, why, and where it comes from. Read from source, not tested at runtime; [TESTING.md](../TESTING.md) is the runtime check.
+Everything the mod relies on from Zen or Firefox, why, and where it comes from. Read from source, then verified at runtime by a full [TESTING.md](../TESTING.md) pass on Zen 1.25b / Windows 11 (v0.1.0, 2026-11-30).
 
 **Sources**
 - **Zen**: `zen-browser/desktop` tag `1.25b` (commit `046d15f257de5cd1863173fe2b353692238efbe4`). Zen 1.25b builds on Firefox 161.0 (`surfer.json:6-11`).
