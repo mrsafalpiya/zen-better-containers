@@ -16,6 +16,10 @@ _Avoid_: icon type, container icon (ambiguous)
 The user's own image file assigned to one container.
 _Avoid_: icon image, container image, icon (ambiguous)
 
+**Picked icon**:
+A custom icon chosen by container name in the mod's own picker and kept in the mod's icon folder; it takes precedence over a slot and an icon remap.
+_Avoid_: mapped icon, JS icon
+
 **Slot**:
 One fixed preference that holds the custom icon for the container with a specific ID.
 _Avoid_: ID pref, mapping entry

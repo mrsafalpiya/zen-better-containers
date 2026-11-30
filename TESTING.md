@@ -118,6 +118,34 @@ Record each result as ✅ / ❌ plus a note. For ❌, see [If something doesn't 
 |---|---|---|
 | 9.1 | With Nebula (or your usual mods) installed, repeat 2.1–2.4 and 4.1. | Icons still show; no broken tab layout. Note conflicts. |
 
+## 10. Pick icons by name (JS layer, v0.2.0)
+
+Setup: in Sine's settings, turn on **Enable installing JS from unofficial sources**, then restart Zen. Keep the Browser Console (`Ctrl+Shift+J`) open and filter for `zen-container-custom-icon`: there should be no errors throughout.
+
+| # | Steps | Expected |
+|---|---|---|
+| 10.1 | Before enabling JS: open the mod's settings. | A **Container icons** heading with the hint about enabling JS. Slots work as in 0.1.0. |
+| 10.2 | After enabling JS + restart: open the mod's settings. | The hint is gone; under **Container icons** every container is listed by name with its current icon, **Choose image…** and **Reset**. |
+| 10.3 | Right-click a container tab. | Last items: a separator and **Icon for “<name>”** with **Choose image…**, **Reset to default** (disabled), **All container icons…**. Not shown on non-container tabs. The rest of the menu is unchanged. |
+| 10.4 | **Choose image…** → pick `work.png` from `Zen Icons`. | Tab icon changes at once, in the current placement. `<profile>/chrome/zen-container-custom-icon/<ID>.png` exists. |
+| 10.5 | Pick an SVG, then a WebP, then an ICO for the same container. | Each replaces the previous immediately (no stale image); only one `<ID>.*` file remains. |
+| 10.6 | Container A has an ID slot set; pick an icon for A. | The picked icon wins. **Reset to default** brings the slot image back; the settings list says "(using ID slot)". |
+| 10.7 | Container with ID above 30 (create several and delete some, or check `containers.json`). | Picking works. |
+| 10.8 | Move or delete the original `work.png`, restart. | Icon still shows (the copy is used). |
+| 10.9 | Open **Open in New Container Tab** (tab context menu, File menu, new-tab button long-press). | Picked icons show in those menus. |
+| 10.10 | `zen.urlbar.show-contextual-id` = true; switch between tabs of different containers, including two containers with the same built-in icon and colour. | URL bar badge always shows the selected tab's picked icon. |
+| 10.11 | Customize Toolbar → drag **Container icons** in. Click it. | A panel lists all containers; Choose/Reset work from it. |
+| 10.12 | Open a second window; pick an icon in window 1. | Window 2 updates without reload. The toolbar button works in both. |
+| 10.13 | Close the window that was opened first, then click the toolbar button in the remaining one. | Still works. |
+| 10.14 | Create a container while the panel and the settings page are open; rename it. | Both lists update. |
+| 10.15 | Delete a container that has a picked icon. | Its file is removed from the icon folder; no errors. |
+| 10.16 | Toggle another Sine mod on and off (forces Sine to reload scripts). | Still exactly one "Icon for …" menu entry, one panel, icons intact. |
+| 10.17 | Disable this mod in Sine. | Menu entries, panel, toolbar button and picked icons disappear; tabs look stock. Re-enable: everything returns (the toolbar button in its old place). |
+| 10.18 | Restart. | Picked icons persist. |
+| 10.19 | Set `mod.zcci.map` to `not json` in about:config, restart. | One console error; no picked icons; slots and remaps still work. Reset the pref afterwards. |
+
+📸 `assets/picker-settings.png`, `assets/picker-context-menu.png` (optional)
+
 ---
 
 ## If something doesn't render
@@ -135,3 +163,6 @@ These are the riskiest assumptions, most likely first. Open the Browser Toolbox 
 7. **After-title icon appears at the far end, after the close button.** Something else set `order` on `.tab-content` children; check the Rules view of `.tab-label-container` for `order`.
 8. **Tint shows a solid square.** The image has no transparency; expected. A blank box means `mask` failed: check the console.
 9. **Remaps don't show in menus.** Select a menu item (`menuitem[data-usercontextid]`) and check `--identity-icon` in Computed: it should come from this mod's `!important` rule.
+10. **(JS) Nothing from the picker appears.** Check `sine.allow-unsafe-js` is true, then the Browser Console for `[zen-container-custom-icon]` errors. In the Inspector, `:root` of a browser window should list a `data:text/css…` user sheet in the Style Editor.
+11. **(JS) Picked icon doesn't load.** Open `resource://zcci/<ID>.<ext>` in a new tab. If it fails, the resource mapping wasn't registered: look for an init error.
+12. **(JS) Settings section missing.** Inspect the mod's settings dialog for `#zcci-anchor`. If Sine renamed its classes (`.sineItem[mod-id]`, `.sineItemPreferenceDialogContent`), the section can't find its place.

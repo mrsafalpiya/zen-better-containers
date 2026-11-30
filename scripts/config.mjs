@@ -53,6 +53,15 @@ const placeholderUrl = "url('file:///C:/Users/you/Pictures/icons/work.png')";
  * Labels are inserted into XUL markup by Sine, so avoid double quotes, <, >, * and ~ in them.
  */
 export const OPTIONS = [
+  // js/zcci.uc.mjs inserts the by-name container list right after this separator
+  // and hides the hint below. Without the JS layer, the hint explains why.
+  { type: "separator", id: "zcci-anchor", label: "Container icons" },
+  {
+    type: "text",
+    id: "zcci-js-hint",
+    label:
+      "To choose icons by container name with a file picker, turn on Sine's setting 'Enable installing JS from unofficial sources', then restart Zen. Until then, use the container ID slots below.",
+  },
   { type: "separator", label: "Appearance" },
   {
     property: `${PREFIX}.placement`,
