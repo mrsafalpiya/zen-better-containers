@@ -4,7 +4,8 @@ A [Zen Browser](https://zen-browser.app) mod that gives each container its own i
 
 Firefox only lets a container use one of 13 built-in icons (fingerprint, briefcase, dollar, …). Extensions can't change that: `browser.contextualIdentities` rejects any icon outside that list. This mod draws your own image instead, from the browser's own stylesheet.
 
-- Works with **CSS only**. No script is needed.
+- **Pick icons by container name** with a file picker: right-click a container tab, use the toolbar button, or open the mod's settings. Needs Sine with JS allowed (see [Install](#with-sine-recommended)).
+- Also works with **CSS only**: set icons by container ID, no script needed.
 - Shows on normal, pinned and split-view tabs and on Essentials, in the expanded or collapsed sidebar, and with horizontal tabs.
 - Four placements: before the favicon, replacing it, as a badge on its corner, or after the tab title.
 - PNG, SVG, WebP, ICO, GIF: any image Zen can show. Optionally filled with the container colour.
@@ -17,13 +18,14 @@ Tested on Zen 1.25b (Firefox 161) on Windows 11. Linux and macOS should work the
 ### With Sine (recommended)
 
 1. Install [Sine](https://github.com/CosmoCreeper/Sine) if you don't have it.
-2. Open Zen's settings, go to **Sine Mods**, and paste this into the install box:
+2. Open Zen's settings, click **Mods**, and paste this into Sine's install box:
 
    ```
    mrsafalpiya/zen-container-custom-icon
    ```
 
 3. The mod's settings appear under it in the same page.
+4. **To pick icons by name** (recommended): in Sine's settings, turn on **Enable installing JS from unofficial sources**, then restart Zen. Sine only runs scripts from mods installed by repo name when this is on. Without it, everything below that uses container IDs still works.
 
 Sine checks for updates on startup.
 
@@ -56,7 +58,21 @@ Not available yet. Zen's built-in Mods can only install mods listed in the Zen M
 
 ## Set up your icons
 
-### 1. Find a container's ID
+### By name (with JS allowed in Sine)
+
+Any of these opens the picker:
+
+- **Right-click a container tab** → **Icon for “<container>”** → **Choose image…** (or **Reset to default**).
+- The mod's settings (Zen settings → **Mods** → this mod's settings button): the **Container icons** section lists every container by name.
+- The **Container icons** toolbar button. It isn't placed by default: right-click the toolbar → **Customize Toolbar…** and drag it in.
+
+Pick a PNG, SVG, WebP or ICO file. The mod copies it to `<profile>/chrome/zen-container-custom-icon/<ID>.<ext>`, so you can move or delete the original. The change shows at once in every window, including on menus such as **Open in New Container Tab** and the URL bar container badge.
+
+A picked icon wins over the container's ID slot and icon remap. **Reset to default** deletes the copy, and the slot or remap (if any) takes over again. Deleting a container also deletes its picked icon.
+
+### By container ID (CSS only)
+
+#### 1. Find a container's ID
 
 Each tab is matched to its container by number, the container ID. To list them:
 
@@ -70,7 +86,7 @@ Each tab is matched to its container by number, the container ID. To list them:
 
 IDs are never reused. If you delete containers and make new ones, the numbers keep climbing. The mod has 30 slots (IDs 1–30). If a container's ID is higher, use an [icon remap](#icon-remaps-the-easy-path) for it, or raise `SLOT_COUNT` in `scripts/config.mjs` and rebuild.
 
-### 2. Put the image in a slot
+#### 2. Put the image in a slot
 
 In the mod's settings, type a full CSS image value into **Container ID &lt;n&gt;**:
 
@@ -117,6 +133,7 @@ If a container has both a slot and a remap, the slot wins on its tabs.
 | `mod.zcci.collapsed_mode` | `badge` or `hide` in the collapsed (icon-only) sidebar | `badge` |
 | `mod.zcci.id_1` … `mod.zcci.id_30` | Custom icon for the container with that ID | empty |
 | `mod.zcci.icon_<name>` | Replacement for a built-in icon (`fingerprint`, `briefcase`, `dollar`, `cart`, `vacation`, `gift`, `food`, `fruit`, `pet`, `tree`, `chill`, `circle`, `fence`) | empty |
+| `mod.zcci.map` | Written by the picker (container ID → copied file). Don't edit by hand. | empty |
 
 Notes:
 - **Tint** uses the image's transparency as a stencil, so it suits icon-style images with transparent backgrounds. A photo becomes a solid square.
@@ -125,15 +142,20 @@ Notes:
 
 ## Known limits
 
-- **about:preferences and the container edit dialog keep the built-in icons.** Their security policy blocks `file:` images, and the list draws its icons inside a component that stylesheets can't reach.
-- **Address bar "Switch to tab" results** and Zen's **little-window container pill** keep the built-in icon: they set the icon directly, with no class or ID to hook into.
+- **The container lists in settings** (about:preferences, Zen's settings window, the container edit dialog) keep the built-in icons. Their security policy blocks `file:` images, and they draw icons in ways stylesheets can't reach. The mod's own **Container icons** section shows your picked icons.
+- **Address bar "Switch to tab" results**, Zen's **little-window container pill** and the **tab hover preview** (off by default in Zen) don't show picked icons: they set the icon directly. Icon remaps still reach the hover preview.
 - **Remapped icons in menus aren't tinted.** Firefox can only recolour its own SVGs (from `chrome://` or `resource://`), not files from your disk. Tabs can be tinted with the **Tint** option.
 - **Turning containers off and on** (`privacy.userContext.enabled`) resets Firefox's containers to the defaults, and old IDs can be reused, so check your slots afterwards.
-- **30 slots.** See [Find a container's ID](#1-find-a-containers-id).
+- **30 slots** for the CSS-only setup. See [Find a container's ID](#1-find-a-containers-id). Picked icons have no limit.
+- **Picked icons stay on disk after uninstalling.** Delete `<profile>/chrome/zen-container-custom-icon/` yourself if you no longer want them.
+- **The picker needs JS allowed in Sine.** Manual installs and Zen's built-in Mods can't run it.
 
 ## FAQ
 
-**My icon doesn't show.**
+**I don't see "Container icon" in the tab menu, or the Container icons section.**
+Turn on Sine's **Enable installing JS from unofficial sources** and restart Zen. Errors from the script show in the Browser Console (`Ctrl+Shift+J`) tagged `[zen-container-custom-icon]`.
+
+**My icon (from a slot) doesn't show.**
 1. The value must be a full `url("file:///…")`, with quotes and forward slashes.
 2. Paste the URL into the address bar to check the file loads.
 3. Check the slot number is the container's ID, not its position in the list.
@@ -146,7 +168,7 @@ The slot is switched on but the image didn't load: usually a typo in the path, o
 It only adds rules for container tabs and draws with pseudo-elements, so it shouldn't conflict. If it does, please [open an issue](https://github.com/mrsafalpiya/zen-container-custom-icon/issues/new?template=bug_report.md).
 
 **Can it change the icons in the container list in settings?**
-Not with CSS; see [Known limits](#known-limits).
+No; see [Known limits](#known-limits). Use the mod's own **Container icons** section instead.
 
 ## Development
 

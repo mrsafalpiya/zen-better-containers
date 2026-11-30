@@ -6,6 +6,19 @@ Sine only offers an update when `updatedAt` in `theme.json` changes, so every re
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-30 (Milestone 2: pick icons by name)
+
+### Added
+- Optional JS layer (`js/zcci.uc.mjs`, Sine with "Enable installing JS from unofficial sources" on):
+  - choose a container's icon by name with a file picker, from the tab context menu (**Icon for "<container>"**), a **Container icons** toolbar button, or a **Container icons** section in the mod's settings;
+  - the chosen image is copied to `<profile>/chrome/zen-container-custom-icon/<ID>.<ext>` and recorded in `mod.zcci.map`; **Reset to default** removes it;
+  - picked icons have no ID limit, win over slots and remaps, update live in every window, and also show in container menus and the URL bar container badge;
+  - deleting a container deletes its picked icon.
+- A hint in the mod's settings explaining how to enable the picker.
+
+### Unchanged
+- Everything from 0.1.0 works as before without the JS layer.
+
 ## [0.1.0] - 2026-11-30 (Milestone 1: CSS-only core)
 
 ### Added

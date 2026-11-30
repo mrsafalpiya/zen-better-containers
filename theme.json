@@ -4,13 +4,19 @@
   "description": "Give each container its own icon image and show it on every tab in that container.",
   "homepage": "https://github.com/mrsafalpiya/zen-container-custom-icon",
   "author": "mrsafalpiya",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "createdAt": "2026-11-30",
-  "updatedAt": "2026-11-30",
+  "updatedAt": "2026-11-30T17:49:21Z",
   "style": {
     "chrome": "chrome.css"
   },
   "preferences": "preferences.json",
+  "scripts": {
+    "js/zcci.uc.mjs": {
+      "include": ["chrome://browser/content/browser.xhtml", "about:preferences*", "about:settings*"]
+    }
+  },
+  "supportsUnload": true,
   "readme": "https://raw.githubusercontent.com/mrsafalpiya/zen-container-custom-icon/main/README.md",
   "tags": ["tabs", "containers", "icons"],
   "fork": ["zen"]

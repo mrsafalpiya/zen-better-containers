@@ -1,6 +1,16 @@
 [
   {
     "type": "separator",
+    "id": "zcci-anchor",
+    "label": "Container icons"
+  },
+  {
+    "type": "text",
+    "id": "zcci-js-hint",
+    "label": "To choose icons by container name with a file picker, turn on Sine's setting 'Enable installing JS from unofficial sources', then restart Zen. Until then, use the container ID slots below."
+  },
+  {
+    "type": "separator",
     "label": "Appearance"
   },
   {

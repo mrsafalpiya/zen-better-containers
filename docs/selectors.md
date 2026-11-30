@@ -66,3 +66,42 @@ Line numbers are at those revisions. When Zen updates, re-check the rows marked 
 | `readme`, `image` absolute URLs | Used as-is by Sine's marketplace view. | Sine `src/services/marketplace.sys.mjs:60`, `:117-120` |
 | `separator`, `conditions` | Sine-only preference features. Zen's native Mods skip unknown types; the Zen store validator would reject them. | Sine `preferences.sys.mjs:18-25`, `:27-70`; Zen `src/browser/components/preferences/zen-settings.js:699-703` |
 | Zen native Mods | Store-only install, CSS-only. | Zen `src/zen/mods/ZenMods.mjs:321-324`, `:636-659` |
+
+## JS layer (`js/zcci.uc.mjs`, v0.2.0)
+
+Read from source, then verified by [TESTING.md](../TESTING.md) section 10 on Zen 1.25b / Windows 11 (v0.2.0, 2026-11-30). Revisions as above; Firefox commit `9c70d5d4` = `FIREFOX_161_0_RELEASE`.
+
+### Sine runtime
+
+| Thing | Why | Source |
+|---|---|---|
+| `scripts` in theme.json, `*.uc.mjs`, `include` | Per-window ES module, imported in the window global with a `?v=` cache-buster; `include` is matched against `location.href` (`*` → `.*?`). | Sine `src/core/utils.sys.mjs:295-355`, `src/services/module_loader.mjs:11-17, 32-62` |
+| JS only for store installs or `sine.allow-unsafe-js` | Repo installs run CSS only until the user enables JS. | Sine `utils.sys.mjs:232-234, 343`; `src/core/settings.json:26-30` |
+| `window.addUnloadListener(cb)` called from the `.uc.mjs` itself | Keyed by the caller's file name; fires on window close, mod disable/uninstall, and every JS rebuild (any mod toggled, installed or updated). Hence one bundled file and idempotent init. | Sine `src/core/manager.sys.mjs:35-41, 50-75, 83-96, 104-140, 285-315` |
+| `supportsUnload: true` | Only suppresses Sine's restart toasts. | Sine `manager.sys.mjs:520-524, 963-971` |
+| `delayedStartupPromise` | A new window can run the module before delayed startup finishes. | FF `browser/base/content/browser-init.js:5-8, 423-424, 747-749` |
+| `node.documentGlobal` (not `ownerGlobal`) | `ownerGlobal` no longer exists in Firefox 161. | FF `dom/webidl/Node.webidl:115-117` |
+
+### Data and files
+
+| Thing | Why | Source |
+|---|---|---|
+| `ContextualIdentityService` via `moz-src:///toolkit/components/contextualidentity/ContextualIdentityService.sys.mjs` | `getPublicIdentities`, `getUserContextLabel` (defaults have no stored name), `getContainerIconURL`, `getContainerColorCode`. | FF `toolkit/components/contextualidentity/moz.build:14-16`; `ContextualIdentityService.sys.mjs:827-833, 873-888, 906-921` |
+| `contextual-identity-created/-updated/-deleted` | Live container changes; subject `{wrappedJSObject: {userContextId, …}}`. IDs never reused, so a deleted container's picked icon is removed. | FF `ContextualIdentityService.sys.mjs:397, 424-427, 506-509, 552-578, 702-711` |
+| `nsIFilePicker.init(browsingContext, title, modeOpen)`, `appendFilter`, `open(cb)`, `fp.file.path` | File picker, in browser windows and in about:preferences. | FF `widget/nsIFilePicker.idl:65-77, 99-107, 169, 213-214`; `browser/components/preferences/main.js:1906-1932` |
+| `IOUtils.makeDirectory/copy/remove`, `PathUtils.profileDir/join/toFileURI` | Copy into `<profile>/chrome/zen-container-custom-icon/`, outside `sine-mods/<id>/` so updates don't wipe it. | FF `dom/chrome-webidl/IOUtils.webidl:136, 146, 173`; `PathUtils.webidl:42-43, 98-99, 116-117`; Sine `manager.sys.mjs:312`, `utils.sys.mjs:53-55` |
+| `mod.zcci.map` pref | JSON `{id: {ext, v}}`; small, far below the 4 KB warning. Not in preferences.json, or Sine would show it as a text box. | FF `modules/libpref/Preferences.cpp:170-172, 3178-3195`; Sine `src/core/preferences.sys.mjs` `applyString` |
+| `resource://zcci/` via `nsIResProtocolHandler.setSubstitution` | Serves the icon folder; propagates to content processes, not web-exposed (no `ALLOW_CONTENT_ACCESS`), in-memory (set every session). `?v=` is ignored for the file but busts the image cache. resource: images pass the about:preferences CSP. | FF `netwerk/protocol/res/nsISubstitutingProtocolHandler.idl:25-46`; `SubstitutingProtocolHandler.cpp:384-411, 563-602, 680-745`; `netwerk/base/nsURLHelper.cpp:170-180`; `image/ImageCacheKey.cpp:49-86`; `dom/security/nsCSPService.cpp:80-120` |
+
+### Styling and UI
+
+| Thing | Why | Source |
+|---|---|---|
+| `windowUtils.loadSheetUsingURIString(data:…, USER_SHEET)` / `removeSheetUsingURIString` | Per-document user-origin sheet; same URI twice throws; removal needs the identical string; `encodeURIComponent` because `#` would truncate a data: URI. | FF `dom/interfaces/base/nsIDOMWindowUtils.idl:1761-1799`; `dom/base/Document.cpp:8376-8453`; `layout/style/nsStyleSheetService.cpp:88-107` |
+| `:root .tabbrowser-tab[usercontextid="N"] { --zcci-icon; --zcci-has }` | Specificity 0,3,0 beats chrome.css slot rules (0,2,0) regardless of sheet order (Sine reloads its sheet after ours). | Sine `src/services/stylesheets.sys.mjs:169-183, 203-213` |
+| `:root [data-usercontextid="N"] { --identity-icon … !important }` | Container menu items and the all-tabs container list. `!important` to beat author-origin usercontext.css; 0,2,0 beats chrome.css remaps (0,1,0 `!important`). | FF `browser/base/content/utilityOverlay.js:244-290` (`:267`); `browser/base/content/browser-allTabsMenu.js:165-184`; `usercontext.css:198-229` |
+| `#userContext-indicator[zcci-usercontextid="N"]` | The URL bar badge carries no ID and is updated by a private method; the script mirrors the selected browser's `usercontextid` on `TabSelect` (dispatched before the badge update). Hidden by default in Zen (`zen.urlbar.show-contextual-id`). | FF `browser/components/tabbrowser/Tabbrowser.sys.mjs:890-944, 2165-2174, 2206`; Zen `prefs/zen/zen-urlbar.yaml:11-12` |
+| `#tabContextMenu`, `popupshowing`, `TabContextMenu.contextTab` | Items appended at the end: Firefox 161 arranges the menu by declared sections and leaves trailing items alone. | FF `browser/base/content/main-popupset.inc.xhtml:5-8`, `main-popupset.js:725-731`; `browser/components/tabbrowser/content/tab-context-menu.js:128-136, 382-418, 525-538`; `browser/modules/MenuSectionLayout.sys.mjs:20-23, 168-189` |
+| `CustomizableUI.createWidget({type: "button"})` / `destroyWidget`, `getWidget(id).forWindow(win).anchor` | One global button; created once, handed to another window if its creator closes; not placed by default. `destroyWidget` keeps the user's placement. | FF `browser/components/customizableui/CustomizableUI.sys.mjs:4114-4240, 4521-4600, 6285-6396`; Zen `src/zen/common/sys/ZenCustomizableUI.sys.mjs:29-49` |
+| `<panel type="arrow">` in `#mainPopupSet`, `openPopup(anchor, "after_start")` | The container list panel, same pattern as Zen's own panels. | Zen `src/zen/common/emojis/ZenEmojiPicker.mjs:297` |
+| `.sineItem[mod-id="zen-container-custom-icon"] #zcci-anchor` | Sine renders a mod's prefs only in about:preferences (`#zenMarketplace`), wipes and rebuilds `#sineModsList`, and appends prefs asynchronously with no event, so a MutationObserver re-attaches the section after the `zcci-anchor` separator. | Sine `src/core/settings.mjs:84-90, 351-381`, `manager.sys.mjs:326-330, 418-478`, `preferences.sys.mjs:146-154, 211-217`; Zen `src/zen/settings/ZenSettingsWindow.mjs:403, 415-419` |
