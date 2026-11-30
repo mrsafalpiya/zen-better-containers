@@ -10,11 +10,7 @@ Firefox only lets a container use one of 13 built-in icons (fingerprint, briefca
 - PNG, SVG, WebP, ICO, GIF: any image Zen can show. Optionally filled with the container colour.
 - Never touches your containers or `containers.json`.
 
-Tested against Zen 1.25b (Firefox 161) on Windows. Linux and macOS should work the same.
-
-## Screenshots
-
-_Coming with v0.1.0._
+Tested on Zen 1.25b (Firefox 161) on Windows 11. Linux and macOS should work the same.
 
 ## Install
 
@@ -88,7 +84,7 @@ Paths on Windows:
 |---|---|
 | `url("file:///C:/Users/me/Pictures/work.png")` | Yes. Three slashes, forward slashes, drive letter. |
 | `url("file:///C:/Users/me/My%20Icons/work.png")` | Yes. `%20` for each space always works. |
-| `url("file:///C:/Users/me/My Icons/work.png")` | Should work (spaces inside quotes are encoded by Firefox), but use `%20` if it doesn't. |
+| `url("file:///C:/Users/me/My Icons/work.png")` | Yes, inside quotes. Without quotes it breaks, so `%20` is the safest habit. |
 | `url("data:image/png;base64,iVBOR…")` | Yes. No file needed. |
 | `url("resource://usercontext-content/briefcase.svg")` | Yes. Any built-in container icon. |
 | `C:\Users\me\work.png`, or a path without `url(…)` | No. It must be a `url(…)` with a `file:///` URL. |
