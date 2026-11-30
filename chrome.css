@@ -1,0 +1,607 @@
+/*
+ * Zen Container Custom Icon
+ * https://github.com/mrsafalpiya/zen-container-custom-icon
+ *
+ * GENERATED FILE: do not edit. Edit src/*.css or scripts/config.mjs,
+ * then run `node scripts/build.mjs`.
+ *
+ * Every Zen/Firefox selector used here is traced to source in docs/selectors.md.
+ */
+
+/* ==== src/00-settings.css ==== */
+/*
+ * Settings that do not depend on a container: sizes and spacing.
+ *
+ * Prefs are read with -moz-pref(), which only parses in non-author sheets
+ * (servo/components/style/queries/condition.rs:622-624, parser.rs:304-306 at
+ * FIREFOX_161_0_RELEASE). Zen's mods sheet and Sine's chrome sheet are both
+ * user-origin, as is userChrome.css.
+ *
+ * Every default below must hold when the pref does not exist at all: Sine only
+ * writes defaults when its settings page is opened (Sine manager.sys.mjs:906,
+ * preferences.sys.mjs:223-225), and manual installs have no defaults.
+ */
+
+:root {
+  --zcci-size: 16px; /* mod.zcci.size default "16" */
+  --zcci-badge-size: 10px;
+  --zcci-badge-offset: 3px; /* how far a badge hangs past the favicon corner */
+  --zcci-gap: 4px; /* space between the icon and the favicon or title */
+}
+
+/* Dropdown prefs are stored as strings, so compare against "12", not 12. */
+@media -moz-pref("mod.zcci.size", "12") {
+  :root {
+    --zcci-size: 12px;
+  }
+}
+
+@media -moz-pref("mod.zcci.size", "14") {
+  :root {
+    --zcci-size: 14px;
+  }
+}
+
+@media -moz-pref("mod.zcci.size", "20") {
+  :root {
+    --zcci-size: 20px;
+  }
+}
+
+/* ---- Generated: container-ID slots ------------------------------------ */
+/* usercontextid is set only on container tabs (Firefox tab.mjs:991-1005). */
+@media -moz-pref("mod.zcci.id_1") {
+  .tabbrowser-tab[usercontextid="1"] {
+    --zcci-icon: var(--mod-zcci-id_1);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.id_2") {
+  .tabbrowser-tab[usercontextid="2"] {
+    --zcci-icon: var(--mod-zcci-id_2);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.id_3") {
+  .tabbrowser-tab[usercontextid="3"] {
+    --zcci-icon: var(--mod-zcci-id_3);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.id_4") {
+  .tabbrowser-tab[usercontextid="4"] {
+    --zcci-icon: var(--mod-zcci-id_4);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.id_5") {
+  .tabbrowser-tab[usercontextid="5"] {
+    --zcci-icon: var(--mod-zcci-id_5);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.id_6") {
+  .tabbrowser-tab[usercontextid="6"] {
+    --zcci-icon: var(--mod-zcci-id_6);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.id_7") {
+  .tabbrowser-tab[usercontextid="7"] {
+    --zcci-icon: var(--mod-zcci-id_7);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.id_8") {
+  .tabbrowser-tab[usercontextid="8"] {
+    --zcci-icon: var(--mod-zcci-id_8);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.id_9") {
+  .tabbrowser-tab[usercontextid="9"] {
+    --zcci-icon: var(--mod-zcci-id_9);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.id_10") {
+  .tabbrowser-tab[usercontextid="10"] {
+    --zcci-icon: var(--mod-zcci-id_10);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.id_11") {
+  .tabbrowser-tab[usercontextid="11"] {
+    --zcci-icon: var(--mod-zcci-id_11);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.id_12") {
+  .tabbrowser-tab[usercontextid="12"] {
+    --zcci-icon: var(--mod-zcci-id_12);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.id_13") {
+  .tabbrowser-tab[usercontextid="13"] {
+    --zcci-icon: var(--mod-zcci-id_13);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.id_14") {
+  .tabbrowser-tab[usercontextid="14"] {
+    --zcci-icon: var(--mod-zcci-id_14);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.id_15") {
+  .tabbrowser-tab[usercontextid="15"] {
+    --zcci-icon: var(--mod-zcci-id_15);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.id_16") {
+  .tabbrowser-tab[usercontextid="16"] {
+    --zcci-icon: var(--mod-zcci-id_16);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.id_17") {
+  .tabbrowser-tab[usercontextid="17"] {
+    --zcci-icon: var(--mod-zcci-id_17);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.id_18") {
+  .tabbrowser-tab[usercontextid="18"] {
+    --zcci-icon: var(--mod-zcci-id_18);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.id_19") {
+  .tabbrowser-tab[usercontextid="19"] {
+    --zcci-icon: var(--mod-zcci-id_19);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.id_20") {
+  .tabbrowser-tab[usercontextid="20"] {
+    --zcci-icon: var(--mod-zcci-id_20);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.id_21") {
+  .tabbrowser-tab[usercontextid="21"] {
+    --zcci-icon: var(--mod-zcci-id_21);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.id_22") {
+  .tabbrowser-tab[usercontextid="22"] {
+    --zcci-icon: var(--mod-zcci-id_22);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.id_23") {
+  .tabbrowser-tab[usercontextid="23"] {
+    --zcci-icon: var(--mod-zcci-id_23);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.id_24") {
+  .tabbrowser-tab[usercontextid="24"] {
+    --zcci-icon: var(--mod-zcci-id_24);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.id_25") {
+  .tabbrowser-tab[usercontextid="25"] {
+    --zcci-icon: var(--mod-zcci-id_25);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.id_26") {
+  .tabbrowser-tab[usercontextid="26"] {
+    --zcci-icon: var(--mod-zcci-id_26);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.id_27") {
+  .tabbrowser-tab[usercontextid="27"] {
+    --zcci-icon: var(--mod-zcci-id_27);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.id_28") {
+  .tabbrowser-tab[usercontextid="28"] {
+    --zcci-icon: var(--mod-zcci-id_28);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.id_29") {
+  .tabbrowser-tab[usercontextid="29"] {
+    --zcci-icon: var(--mod-zcci-id_29);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.id_30") {
+  .tabbrowser-tab[usercontextid="30"] {
+    --zcci-icon: var(--mod-zcci-id_30);
+    --zcci-has: 1;
+  }
+}
+
+/* ---- Generated: icon remaps as the tab fallback ------------------------ */
+@media -moz-pref("mod.zcci.icon_fingerprint") {
+  :where(.tabbrowser-tab[usercontextid].identity-icon-fingerprint) {
+    --zcci-icon: var(--mod-zcci-icon_fingerprint);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.icon_briefcase") {
+  :where(.tabbrowser-tab[usercontextid].identity-icon-briefcase) {
+    --zcci-icon: var(--mod-zcci-icon_briefcase);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.icon_dollar") {
+  :where(.tabbrowser-tab[usercontextid].identity-icon-dollar) {
+    --zcci-icon: var(--mod-zcci-icon_dollar);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.icon_cart") {
+  :where(.tabbrowser-tab[usercontextid].identity-icon-cart) {
+    --zcci-icon: var(--mod-zcci-icon_cart);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.icon_vacation") {
+  :where(.tabbrowser-tab[usercontextid].identity-icon-vacation) {
+    --zcci-icon: var(--mod-zcci-icon_vacation);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.icon_gift") {
+  :where(.tabbrowser-tab[usercontextid].identity-icon-gift) {
+    --zcci-icon: var(--mod-zcci-icon_gift);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.icon_food") {
+  :where(.tabbrowser-tab[usercontextid].identity-icon-food) {
+    --zcci-icon: var(--mod-zcci-icon_food);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.icon_fruit") {
+  :where(.tabbrowser-tab[usercontextid].identity-icon-fruit) {
+    --zcci-icon: var(--mod-zcci-icon_fruit);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.icon_pet") {
+  :where(.tabbrowser-tab[usercontextid].identity-icon-pet) {
+    --zcci-icon: var(--mod-zcci-icon_pet);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.icon_tree") {
+  :where(.tabbrowser-tab[usercontextid].identity-icon-tree) {
+    --zcci-icon: var(--mod-zcci-icon_tree);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.icon_chill") {
+  :where(.tabbrowser-tab[usercontextid].identity-icon-chill) {
+    --zcci-icon: var(--mod-zcci-icon_chill);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.icon_circle") {
+  :where(.tabbrowser-tab[usercontextid].identity-icon-circle) {
+    --zcci-icon: var(--mod-zcci-icon_circle);
+    --zcci-has: 1;
+  }
+}
+@media -moz-pref("mod.zcci.icon_fence") {
+  :where(.tabbrowser-tab[usercontextid].identity-icon-fence) {
+    --zcci-icon: var(--mod-zcci-icon_fence);
+    --zcci-has: 1;
+  }
+}
+
+/* ==== src/10-tab-state.css ==== */
+/*
+ * Per-tab state, computed on the .tabbrowser-tab element.
+ *
+ *   --zcci-icon     the image (set by the generated slot/remap rules above)
+ *   --zcci-has      1 when a slot or remap gave this tab an icon (generated rules)
+ *   --zcci-allowed  0 where the user turned icons off for this kind of tab
+ *   --zcci-on       has × allowed. Every drawn box is sized by it, so a tab without
+ *                   an icon gets zero-size boxes: no gap and no layout shift.
+ *   --zcci-img-me   the favicon's inline-end margin, so badges and replacements can
+ *                   line up with the favicon inside .tab-icon-stack.
+ */
+
+.tabbrowser-tab[usercontextid] {
+  --zcci-on: calc(var(--zcci-has, 0) * var(--zcci-allowed, 1));
+}
+
+/* show_on_pinned defaults to on, so only an explicit false hides it.
+   -moz-pref("x", false) is false while the pref does not exist (GeckoBindings.cpp:1597-1619, :1669). */
+@media -moz-pref("mod.zcci.show_on_pinned", false) {
+  .tabbrowser-tab[usercontextid][pinned]:not([zen-essential]) {
+    --zcci-allowed: 0;
+  }
+}
+
+/* Essentials carry zen-essential="true" (Zen ZenPinnedTabManager.mjs:538). */
+@media -moz-pref("mod.zcci.show_on_essentials", false) {
+  .tabbrowser-tab[usercontextid][zen-essential] {
+    --zcci-allowed: 0;
+  }
+}
+
+/* Collapsed (icon-only) sidebar: Zen removes zen-sidebar-expanded from :root
+   (Zen ZenVerticalTabsManager.mjs:441-447). Horizontal tabs always keep it (:397-398). */
+@media -moz-pref("mod.zcci.collapsed_mode", "hide") {
+  :root:not([zen-sidebar-expanded="true"]) .tabbrowser-tab[usercontextid] {
+    --zcci-allowed: 0;
+  }
+}
+
+/* In the expanded sidebar Zen gives the favicon
+   margin-inline-end: var(--toolbarbutton-padding-inner) (Zen vertical-tabs.css:730-734).
+   Collapsed tabs (:899-916) and Essentials (:1324-1327) use 0, the fallback. */
+:root[zen-sidebar-expanded="true"] .tabbrowser-tab[usercontextid]:not([zen-essential]) {
+  --zcci-img-me: var(--toolbarbutton-padding-inner, 0px);
+}
+
+/* ==== src/20-placement.css ==== */
+/*
+ * Drawing the custom icon on a tab.
+ *
+ * Tab markup in Zen 1.25b (Firefox tab.mjs:26-53 + Zen tab-mjs.patch):
+ *   .tabbrowser-tab > .tab-stack > .tab-content >
+ *     .tab-reset-pin-button, .tab-icon-stack > (…, img.tab-icon-image, …),
+ *     .tab-audio-button, .tab-label-container, .tab-note-icon,
+ *     .tab-close-button, .tab-reset-button, [glance only] nested .tabbrowser-tab
+ *
+ * Every selector uses child combinators from the tab, because Zen's Glance puts a
+ * whole second .tabbrowser-tab[zen-glance-tab] inside .tab-content
+ * (Zen ZenGlanceManager.mjs:392-393). Glance tabs themselves are skipped.
+ *
+ * The icon is always a pseudo-element, so nothing is added to the DOM:
+ *   before-favicon   .tab-content::before  (a flex item before the favicon)
+ *   after-label      .tab-content::after   (moved after the title with `order`)
+ *   badge / replace  .tab-icon-stack::after (an extra layer in the favicon's grid)
+ *
+ * Contexts:
+ *   labelless   collapsed sidebar or Essentials: always a badge
+ *   labelled    expanded sidebar (or horizontal tabs), not an Essential: follows placement
+ */
+
+/* ---- Paint, shared by every placement ------------------------------------ */
+
+.tabbrowser-tab[usercontextid]:not([zen-glance-tab]) > .tab-stack > .tab-content::before,
+.tabbrowser-tab[usercontextid]:not([zen-glance-tab]) > .tab-stack > .tab-content::after,
+.tabbrowser-tab[usercontextid]:not([zen-glance-tab]) > .tab-stack > .tab-content > .tab-icon-stack::after {
+  /* No `content` here: a placement rule below opts each box in. */
+  flex-shrink: 0;
+  pointer-events: none;
+  background: var(--zcci-icon, none) center / contain no-repeat;
+  /* Only SVGs from chrome:, resource: or favicon URLs honour context-fill
+     (layout/svg/SVGContextPaint.cpp:26-90); harmless for everything else. */
+  -moz-context-properties: fill, fill-opacity;
+  fill: var(--identity-icon-color, currentColor);
+}
+
+/* Silhouette tint: the image becomes a mask over the container colour.
+   --identity-icon-color comes from the tab's identity-color-<c> class
+   (usercontext.css:13-101). Works for any image with transparency. */
+@media -moz-pref("mod.zcci.tint") {
+  .tabbrowser-tab[usercontextid]:not([zen-glance-tab]) > .tab-stack > .tab-content::before,
+  .tabbrowser-tab[usercontextid]:not([zen-glance-tab]) > .tab-stack > .tab-content::after,
+  .tabbrowser-tab[usercontextid]:not([zen-glance-tab]) > .tab-stack > .tab-content > .tab-icon-stack::after {
+    background: var(--identity-icon-color, currentColor);
+    mask: var(--zcci-icon, none) center / contain no-repeat;
+  }
+}
+
+/* ---- Badge ------------------------------------------------------------------ */
+/* .tab-icon-stack is a XUL <stack>, i.e. display: grid where every child sits in
+   grid-area 1 / 1 (toolkit/content/xul.css:472-482). That rule does not match
+   pseudo-elements, so the badge sets its own grid-area to overlay the favicon. */
+
+:is(:root:not([zen-sidebar-expanded="true"]) .tabbrowser-tab, .tabbrowser-tab[zen-essential])[usercontextid]:not([zen-glance-tab]) > .tab-stack > .tab-content > .tab-icon-stack::after {
+  content: "";
+  grid-area: 1 / 1;
+  justify-self: end;
+  align-self: end;
+  z-index: 1;
+  width: calc(var(--zcci-on, 0) * var(--zcci-badge-size));
+  height: calc(var(--zcci-on, 0) * var(--zcci-badge-size));
+  margin-inline-end: calc(var(--zcci-img-me, 0px) - var(--zcci-badge-offset));
+  margin-block-end: calc(-1 * var(--zcci-badge-offset));
+}
+
+@media -moz-pref("mod.zcci.placement", "badge") {
+  :root[zen-sidebar-expanded="true"] .tabbrowser-tab[usercontextid]:not([zen-glance-tab], [zen-essential]) > .tab-stack > .tab-content > .tab-icon-stack::after {
+    content: "";
+    grid-area: 1 / 1;
+    justify-self: end;
+    align-self: end;
+    z-index: 1;
+    width: calc(var(--zcci-on, 0) * var(--zcci-badge-size));
+    height: calc(var(--zcci-on, 0) * var(--zcci-badge-size));
+    margin-inline-end: calc(var(--zcci-img-me, 0px) - var(--zcci-badge-offset));
+    margin-block-end: calc(-1 * var(--zcci-badge-offset));
+  }
+}
+
+/* ---- Before the favicon (default) ------------------------------------------- */
+/* Default = no placement pref, or one this file doesn't know. */
+
+@media not (-moz-pref("mod.zcci.placement", "replace-favicon") or -moz-pref("mod.zcci.placement", "badge") or -moz-pref("mod.zcci.placement", "after-label")) {
+  :root[zen-sidebar-expanded="true"] .tabbrowser-tab[usercontextid]:not([zen-glance-tab], [zen-essential], [zen-pinned-changed="true"]) > .tab-stack > .tab-content::before {
+    content: "";
+    align-self: center;
+    width: calc(var(--zcci-on, 0) * var(--zcci-size));
+    height: calc(var(--zcci-on, 0) * var(--zcci-size));
+    margin-inline-end: calc(var(--zcci-on, 0) * var(--zcci-gap));
+  }
+
+  /* A pinned tab whose URL changed shows Zen's reset-pin button at the start and
+     moves the favicon over it with position: absolute (Zen vertical-tabs.css:674-685),
+     so there is no room before the favicon. Use a badge there instead. */
+  :root[zen-sidebar-expanded="true"] .tabbrowser-tab[usercontextid][zen-pinned-changed="true"]:not([zen-glance-tab], [zen-essential]) > .tab-stack > .tab-content > .tab-icon-stack::after {
+    content: "";
+    grid-area: 1 / 1;
+    justify-self: end;
+    align-self: end;
+    z-index: 1;
+    width: calc(var(--zcci-on, 0) * var(--zcci-badge-size));
+    height: calc(var(--zcci-on, 0) * var(--zcci-badge-size));
+    margin-inline-end: calc(var(--zcci-img-me, 0px) - var(--zcci-badge-offset));
+    margin-block-end: calc(-1 * var(--zcci-badge-offset));
+  }
+}
+
+/* ---- Replace the favicon ---------------------------------------------------- */
+
+@media -moz-pref("mod.zcci.placement", "replace-favicon") {
+  :root[zen-sidebar-expanded="true"] .tabbrowser-tab[usercontextid]:not([zen-glance-tab], [zen-essential]) > .tab-stack > .tab-content > .tab-icon-stack::after {
+    content: "";
+    grid-area: 1 / 1;
+    justify-self: end;
+    align-self: center;
+    z-index: 1;
+    width: calc(var(--zcci-on, 0) * var(--zcci-size));
+    height: calc(var(--zcci-on, 0) * var(--zcci-size));
+    /* Centre on the favicon: it is --icon-size wide (Firefox tabs.css:454-458). */
+    margin-inline-end: calc(var(--zcci-img-me, 0px) + (var(--icon-size, 16px) - var(--zcci-size)) / 2);
+  }
+
+  /* Hide the favicon only when this tab really has an icon: inset(50%) clips
+     everything, inset(0) clips nothing. Neither Firefox nor Zen sets clip-path on
+     .tab-icon-image, so no !important is needed. */
+  :root[zen-sidebar-expanded="true"] .tabbrowser-tab[usercontextid]:not([zen-glance-tab], [zen-essential]) > .tab-stack > .tab-content > .tab-icon-stack > .tab-icon-image {
+    clip-path: inset(calc(var(--zcci-on, 0) * 50%));
+  }
+
+  /* While loading, let Firefox's throbber show instead of the icon. */
+  :root[zen-sidebar-expanded="true"] .tabbrowser-tab[usercontextid][busy]:not([zen-glance-tab], [zen-essential]) > .tab-stack > .tab-content > .tab-icon-stack::after {
+    display: none;
+  }
+}
+
+/* ---- After the tab title ---------------------------------------------------- */
+/* ::after is the last flex item in .tab-content, after the close button. Giving it
+   and everything up to the title the same `order: -1` keeps their DOM order and
+   moves the icon to just after the title. Zen sets no `order` on these children. */
+
+@media -moz-pref("mod.zcci.placement", "after-label") {
+  :root[zen-sidebar-expanded="true"] .tabbrowser-tab[usercontextid]:not([zen-glance-tab], [zen-essential]) > .tab-stack > .tab-content > :is(.tab-reset-pin-button, .tab-icon-stack, .tab-audio-button, .tab-label-container) {
+    order: -1;
+  }
+
+  :root[zen-sidebar-expanded="true"] .tabbrowser-tab[usercontextid]:not([zen-glance-tab], [zen-essential]) > .tab-stack > .tab-content::after {
+    content: "";
+    order: -1;
+    align-self: center;
+    width: calc(var(--zcci-on, 0) * var(--zcci-size));
+    height: calc(var(--zcci-on, 0) * var(--zcci-size));
+    margin-inline-start: calc(var(--zcci-on, 0) * var(--zcci-gap));
+  }
+}
+
+/* ==== src/30-container-line.css ==== */
+/*
+ * Optionally hide the container colour line on tabs that show a custom icon.
+ *
+ * The line is Firefox's .tab-context-line, coloured with --identity-icon-color
+ * (Firefox tabs.css:1193-1207; Zen locks browser.nova.enabled off, Zen
+ * prefs/firefox/browser.yaml:116-118). Zen makes it a 3px bar at the start edge
+ * (Zen vertical-tabs.css:390-398) and already hides it for a space's default
+ * container when zen.workspaces.hide-default-container-indicator is on (Zen
+ * zen-tabs.css:14-18).
+ *
+ * Opacity follows --zcci-on, so tabs without a custom icon keep their line.
+ * Neither Firefox nor Zen sets opacity on .tab-context-line, so no !important.
+ */
+
+@media -moz-pref("mod.zcci.hide_container_line") {
+  .tabbrowser-tab[usercontextid]:not([zen-glance-tab]) > .tab-stack > .tab-background > .tab-context-line {
+    opacity: calc(1 - var(--zcci-on, 0));
+  }
+}
+
+/* ---- Generated: icon remaps in menus, URL bar and previews ------------- */
+/* !important: usercontext.css is an author-origin sheet and sets --identity-icon
+   on the same class; a user-origin rule (this mod) only wins with !important. */
+@media -moz-pref("mod.zcci.icon_fingerprint") {
+  .identity-icon-fingerprint {
+    --identity-icon: var(--mod-zcci-icon_fingerprint, url("resource://usercontext-content/fingerprint.svg")) !important;
+  }
+}
+@media -moz-pref("mod.zcci.icon_briefcase") {
+  .identity-icon-briefcase {
+    --identity-icon: var(--mod-zcci-icon_briefcase, url("resource://usercontext-content/briefcase.svg")) !important;
+  }
+}
+@media -moz-pref("mod.zcci.icon_dollar") {
+  .identity-icon-dollar {
+    --identity-icon: var(--mod-zcci-icon_dollar, url("resource://usercontext-content/dollar.svg")) !important;
+  }
+}
+@media -moz-pref("mod.zcci.icon_cart") {
+  .identity-icon-cart {
+    --identity-icon: var(--mod-zcci-icon_cart, url("resource://usercontext-content/cart.svg")) !important;
+  }
+}
+@media -moz-pref("mod.zcci.icon_vacation") {
+  .identity-icon-vacation {
+    --identity-icon: var(--mod-zcci-icon_vacation, url("resource://usercontext-content/vacation.svg")) !important;
+  }
+}
+@media -moz-pref("mod.zcci.icon_gift") {
+  .identity-icon-gift {
+    --identity-icon: var(--mod-zcci-icon_gift, url("resource://usercontext-content/gift.svg")) !important;
+  }
+}
+@media -moz-pref("mod.zcci.icon_food") {
+  .identity-icon-food {
+    --identity-icon: var(--mod-zcci-icon_food, url("resource://usercontext-content/food.svg")) !important;
+  }
+}
+@media -moz-pref("mod.zcci.icon_fruit") {
+  .identity-icon-fruit {
+    --identity-icon: var(--mod-zcci-icon_fruit, url("resource://usercontext-content/fruit.svg")) !important;
+  }
+}
+@media -moz-pref("mod.zcci.icon_pet") {
+  .identity-icon-pet {
+    --identity-icon: var(--mod-zcci-icon_pet, url("resource://usercontext-content/pet.svg")) !important;
+  }
+}
+@media -moz-pref("mod.zcci.icon_tree") {
+  .identity-icon-tree {
+    --identity-icon: var(--mod-zcci-icon_tree, url("resource://usercontext-content/tree.svg")) !important;
+  }
+}
+@media -moz-pref("mod.zcci.icon_chill") {
+  .identity-icon-chill {
+    --identity-icon: var(--mod-zcci-icon_chill, url("resource://usercontext-content/chill.svg")) !important;
+  }
+}
+@media -moz-pref("mod.zcci.icon_circle") {
+  .identity-icon-circle {
+    --identity-icon: var(--mod-zcci-icon_circle, url("resource://usercontext-content/circle.svg")) !important;
+  }
+}
+@media -moz-pref("mod.zcci.icon_fence") {
+  .identity-icon-fence {
+    --identity-icon: var(--mod-zcci-icon_fence, url("resource://usercontext-content/fence.svg")) !important;
+  }
+}

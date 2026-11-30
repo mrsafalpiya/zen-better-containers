@@ -1,0 +1,19 @@
+/*
+ * Optionally hide the container colour line on tabs that show a custom icon.
+ *
+ * The line is Firefox's .tab-context-line, coloured with --identity-icon-color
+ * (Firefox tabs.css:1193-1207; Zen locks browser.nova.enabled off, Zen
+ * prefs/firefox/browser.yaml:116-118). Zen makes it a 3px bar at the start edge
+ * (Zen vertical-tabs.css:390-398) and already hides it for a space's default
+ * container when zen.workspaces.hide-default-container-indicator is on (Zen
+ * zen-tabs.css:14-18).
+ *
+ * Opacity follows --zcci-on, so tabs without a custom icon keep their line.
+ * Neither Firefox nor Zen sets opacity on .tab-context-line, so no !important.
+ */
+
+@media -moz-pref("mod.zcci.hide_container_line") {
+  .tabbrowser-tab[usercontextid]:not([zen-glance-tab]) > .tab-stack > .tab-background > .tab-context-line {
+    opacity: calc(1 - var(--zcci-on, 0));
+  }
+}

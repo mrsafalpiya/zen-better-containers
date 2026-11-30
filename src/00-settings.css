@@ -1,0 +1,38 @@
+/*
+ * Settings that do not depend on a container: sizes and spacing.
+ *
+ * Prefs are read with -moz-pref(), which only parses in non-author sheets
+ * (servo/components/style/queries/condition.rs:622-624, parser.rs:304-306 at
+ * FIREFOX_161_0_RELEASE). Zen's mods sheet and Sine's chrome sheet are both
+ * user-origin, as is userChrome.css.
+ *
+ * Every default below must hold when the pref does not exist at all: Sine only
+ * writes defaults when its settings page is opened (Sine manager.sys.mjs:906,
+ * preferences.sys.mjs:223-225), and manual installs have no defaults.
+ */
+
+:root {
+  --zcci-size: 16px; /* mod.zcci.size default "16" */
+  --zcci-badge-size: 10px;
+  --zcci-badge-offset: 3px; /* how far a badge hangs past the favicon corner */
+  --zcci-gap: 4px; /* space between the icon and the favicon or title */
+}
+
+/* Dropdown prefs are stored as strings, so compare against "12", not 12. */
+@media -moz-pref("mod.zcci.size", "12") {
+  :root {
+    --zcci-size: 12px;
+  }
+}
+
+@media -moz-pref("mod.zcci.size", "14") {
+  :root {
+    --zcci-size: 14px;
+  }
+}
+
+@media -moz-pref("mod.zcci.size", "20") {
+  :root {
+    --zcci-size: 20px;
+  }
+}

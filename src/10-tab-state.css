@@ -1,0 +1,45 @@
+/*
+ * Per-tab state, computed on the .tabbrowser-tab element.
+ *
+ *   --zcci-icon     the image (set by the generated slot/remap rules above)
+ *   --zcci-has      1 when a slot or remap gave this tab an icon (generated rules)
+ *   --zcci-allowed  0 where the user turned icons off for this kind of tab
+ *   --zcci-on       has × allowed. Every drawn box is sized by it, so a tab without
+ *                   an icon gets zero-size boxes: no gap and no layout shift.
+ *   --zcci-img-me   the favicon's inline-end margin, so badges and replacements can
+ *                   line up with the favicon inside .tab-icon-stack.
+ */
+
+.tabbrowser-tab[usercontextid] {
+  --zcci-on: calc(var(--zcci-has, 0) * var(--zcci-allowed, 1));
+}
+
+/* show_on_pinned defaults to on, so only an explicit false hides it.
+   -moz-pref("x", false) is false while the pref does not exist (GeckoBindings.cpp:1597-1619, :1669). */
+@media -moz-pref("mod.zcci.show_on_pinned", false) {
+  .tabbrowser-tab[usercontextid][pinned]:not([zen-essential]) {
+    --zcci-allowed: 0;
+  }
+}
+
+/* Essentials carry zen-essential="true" (Zen ZenPinnedTabManager.mjs:538). */
+@media -moz-pref("mod.zcci.show_on_essentials", false) {
+  .tabbrowser-tab[usercontextid][zen-essential] {
+    --zcci-allowed: 0;
+  }
+}
+
+/* Collapsed (icon-only) sidebar: Zen removes zen-sidebar-expanded from :root
+   (Zen ZenVerticalTabsManager.mjs:441-447). Horizontal tabs always keep it (:397-398). */
+@media -moz-pref("mod.zcci.collapsed_mode", "hide") {
+  :root:not([zen-sidebar-expanded="true"]) .tabbrowser-tab[usercontextid] {
+    --zcci-allowed: 0;
+  }
+}
+
+/* In the expanded sidebar Zen gives the favicon
+   margin-inline-end: var(--toolbarbutton-padding-inner) (Zen vertical-tabs.css:730-734).
+   Collapsed tabs (:899-916) and Essentials (:1324-1327) use 0, the fallback. */
+:root[zen-sidebar-expanded="true"] .tabbrowser-tab[usercontextid]:not([zen-essential]) {
+  --zcci-img-me: var(--toolbarbutton-padding-inner, 0px);
+}

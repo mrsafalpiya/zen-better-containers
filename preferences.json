@@ -1,0 +1,477 @@
+[
+  {
+    "type": "separator",
+    "label": "Appearance"
+  },
+  {
+    "property": "mod.zcci.placement",
+    "label": "Where to draw the custom icon on a tab",
+    "type": "dropdown",
+    "placeholder": false,
+    "defaultValue": "before-favicon",
+    "options": [
+      {
+        "label": "Before the favicon",
+        "value": "before-favicon"
+      },
+      {
+        "label": "Replace the favicon",
+        "value": "replace-favicon"
+      },
+      {
+        "label": "Badge on the favicon corner",
+        "value": "badge"
+      },
+      {
+        "label": "After the tab title",
+        "value": "after-label"
+      }
+    ]
+  },
+  {
+    "property": "mod.zcci.size",
+    "label": "Icon size (badges are always 10px)",
+    "type": "dropdown",
+    "placeholder": false,
+    "defaultValue": "16",
+    "options": [
+      {
+        "label": "12px",
+        "value": "12"
+      },
+      {
+        "label": "14px",
+        "value": "14"
+      },
+      {
+        "label": "16px",
+        "value": "16"
+      },
+      {
+        "label": "20px",
+        "value": "20"
+      }
+    ]
+  },
+  {
+    "property": "mod.zcci.tint",
+    "label": "Fill custom icons with the container colour (single-colour silhouette)",
+    "type": "checkbox",
+    "defaultValue": false
+  },
+  {
+    "property": "mod.zcci.hide_container_line",
+    "label": "Hide the container colour line on tabs that show a custom icon",
+    "type": "checkbox",
+    "defaultValue": false
+  },
+  {
+    "type": "separator",
+    "label": "Where custom icons appear"
+  },
+  {
+    "property": "mod.zcci.show_on_pinned",
+    "label": "Show on pinned tabs",
+    "type": "checkbox",
+    "defaultValue": true
+  },
+  {
+    "property": "mod.zcci.show_on_essentials",
+    "label": "Show on Essentials (always as a badge)",
+    "type": "checkbox",
+    "defaultValue": true
+  },
+  {
+    "property": "mod.zcci.collapsed_mode",
+    "label": "In the collapsed (icon-only) sidebar",
+    "type": "dropdown",
+    "placeholder": false,
+    "defaultValue": "badge",
+    "options": [
+      {
+        "label": "Show as a badge",
+        "value": "badge"
+      },
+      {
+        "label": "Hide",
+        "value": "hide"
+      }
+    ]
+  },
+  {
+    "type": "separator",
+    "label": "Custom icon per container ID (value: url('file:///...'))"
+  },
+  {
+    "property": "mod.zcci.id_1",
+    "label": "Container ID 1",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')"
+  },
+  {
+    "property": "mod.zcci.id_2",
+    "label": "Container ID 2",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')"
+  },
+  {
+    "property": "mod.zcci.id_3",
+    "label": "Container ID 3",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')"
+  },
+  {
+    "property": "mod.zcci.id_4",
+    "label": "Container ID 4",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')"
+  },
+  {
+    "property": "mod.zcci.id_5",
+    "label": "Container ID 5",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')"
+  },
+  {
+    "property": "mod.zcci.id_6",
+    "label": "Container ID 6",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')"
+  },
+  {
+    "property": "mod.zcci.id_7",
+    "label": "Container ID 7",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')"
+  },
+  {
+    "property": "mod.zcci.id_8",
+    "label": "Container ID 8",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')"
+  },
+  {
+    "property": "mod.zcci.id_9",
+    "label": "Container ID 9",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')"
+  },
+  {
+    "property": "mod.zcci.id_10",
+    "label": "Container ID 10",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')"
+  },
+  {
+    "property": "mod.zcci.id_11",
+    "label": "Container ID 11",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')"
+  },
+  {
+    "property": "mod.zcci.id_12",
+    "label": "Container ID 12",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')"
+  },
+  {
+    "property": "mod.zcci.id_13",
+    "label": "Container ID 13",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')"
+  },
+  {
+    "property": "mod.zcci.id_14",
+    "label": "Container ID 14",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')"
+  },
+  {
+    "property": "mod.zcci.id_15",
+    "label": "Container ID 15",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')"
+  },
+  {
+    "property": "mod.zcci.id_16",
+    "label": "Container ID 16",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')"
+  },
+  {
+    "property": "mod.zcci.id_17",
+    "label": "Container ID 17",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')"
+  },
+  {
+    "property": "mod.zcci.id_18",
+    "label": "Container ID 18",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')"
+  },
+  {
+    "property": "mod.zcci.id_19",
+    "label": "Container ID 19",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')"
+  },
+  {
+    "property": "mod.zcci.id_20",
+    "label": "Container ID 20",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')"
+  },
+  {
+    "property": "mod.zcci.id_21",
+    "label": "Container ID 21",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')"
+  },
+  {
+    "property": "mod.zcci.id_22",
+    "label": "Container ID 22",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')"
+  },
+  {
+    "property": "mod.zcci.id_23",
+    "label": "Container ID 23",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')"
+  },
+  {
+    "property": "mod.zcci.id_24",
+    "label": "Container ID 24",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')"
+  },
+  {
+    "property": "mod.zcci.id_25",
+    "label": "Container ID 25",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')"
+  },
+  {
+    "property": "mod.zcci.id_26",
+    "label": "Container ID 26",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')"
+  },
+  {
+    "property": "mod.zcci.id_27",
+    "label": "Container ID 27",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')"
+  },
+  {
+    "property": "mod.zcci.id_28",
+    "label": "Container ID 28",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')"
+  },
+  {
+    "property": "mod.zcci.id_29",
+    "label": "Container ID 29",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')"
+  },
+  {
+    "property": "mod.zcci.id_30",
+    "label": "Container ID 30",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')"
+  },
+  {
+    "type": "separator",
+    "label": "Icon remaps (by built-in icon)"
+  },
+  {
+    "property": "mod.zcci.show_remaps",
+    "label": "Show icon remap settings",
+    "type": "checkbox",
+    "defaultValue": false
+  },
+  {
+    "property": "mod.zcci.icon_fingerprint",
+    "label": "Replace the built-in fingerprint icon",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')",
+    "conditions": [
+      {
+        "if": {
+          "property": "mod.zcci.show_remaps",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "property": "mod.zcci.icon_briefcase",
+    "label": "Replace the built-in briefcase icon",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')",
+    "conditions": [
+      {
+        "if": {
+          "property": "mod.zcci.show_remaps",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "property": "mod.zcci.icon_dollar",
+    "label": "Replace the built-in dollar icon",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')",
+    "conditions": [
+      {
+        "if": {
+          "property": "mod.zcci.show_remaps",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "property": "mod.zcci.icon_cart",
+    "label": "Replace the built-in cart icon",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')",
+    "conditions": [
+      {
+        "if": {
+          "property": "mod.zcci.show_remaps",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "property": "mod.zcci.icon_vacation",
+    "label": "Replace the built-in vacation icon",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')",
+    "conditions": [
+      {
+        "if": {
+          "property": "mod.zcci.show_remaps",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "property": "mod.zcci.icon_gift",
+    "label": "Replace the built-in gift icon",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')",
+    "conditions": [
+      {
+        "if": {
+          "property": "mod.zcci.show_remaps",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "property": "mod.zcci.icon_food",
+    "label": "Replace the built-in food icon",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')",
+    "conditions": [
+      {
+        "if": {
+          "property": "mod.zcci.show_remaps",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "property": "mod.zcci.icon_fruit",
+    "label": "Replace the built-in fruit icon",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')",
+    "conditions": [
+      {
+        "if": {
+          "property": "mod.zcci.show_remaps",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "property": "mod.zcci.icon_pet",
+    "label": "Replace the built-in pet icon",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')",
+    "conditions": [
+      {
+        "if": {
+          "property": "mod.zcci.show_remaps",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "property": "mod.zcci.icon_tree",
+    "label": "Replace the built-in tree icon",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')",
+    "conditions": [
+      {
+        "if": {
+          "property": "mod.zcci.show_remaps",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "property": "mod.zcci.icon_chill",
+    "label": "Replace the built-in chill icon",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')",
+    "conditions": [
+      {
+        "if": {
+          "property": "mod.zcci.show_remaps",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "property": "mod.zcci.icon_circle",
+    "label": "Replace the built-in circle icon",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')",
+    "conditions": [
+      {
+        "if": {
+          "property": "mod.zcci.show_remaps",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "property": "mod.zcci.icon_fence",
+    "label": "Replace the built-in fence icon",
+    "type": "string",
+    "placeholder": "url('file:///C:/Users/you/Pictures/icons/work.png')",
+    "conditions": [
+      {
+        "if": {
+          "property": "mod.zcci.show_remaps",
+          "value": true
+        }
+      }
+    ]
+  }
+]
