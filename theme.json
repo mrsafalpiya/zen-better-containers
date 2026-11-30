@@ -12,7 +12,6 @@
   },
   "preferences": "preferences.json",
   "readme": "https://raw.githubusercontent.com/mrsafalpiya/zen-container-custom-icon/main/README.md",
-  "image": "https://raw.githubusercontent.com/mrsafalpiya/zen-container-custom-icon/main/assets/preview.png",
   "tags": ["tabs", "containers", "icons"],
   "fork": ["zen"]
 }

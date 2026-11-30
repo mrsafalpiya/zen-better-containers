@@ -1,6 +1,10 @@
 # Manual test checklist
 
-Nothing in this mod has run in a real browser yet: every selector comes from reading Zen 1.25b and Firefox 161 source ([docs/selectors.md](docs/selectors.md)). This checklist is the runtime check. Run it on Windows with Zen 1.25b before merging a release.
+Every selector comes from reading Zen and Firefox source ([docs/selectors.md](docs/selectors.md)); this checklist is the runtime check. Run it on Windows before merging a release, and again after each Zen update.
+
+Last full pass: v0.1.0 on Zen 1.25b, Windows 11, 2026-11-30.
+
+📸 lines are optional screenshots for the README.
 
 ## Setup (once)
 
