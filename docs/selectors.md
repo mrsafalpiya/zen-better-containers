@@ -69,7 +69,7 @@ Line numbers are at those revisions. When Zen updates, re-check the rows marked 
 
 ## JS layer (`js/zcci.uc.mjs`, v0.2.0)
 
-Read from source; not yet run (see [TESTING.md](../TESTING.md) section 10). Revisions as above; Firefox commit `9c70d5d4` = `FIREFOX_161_0_RELEASE`.
+Read from source, then verified by [TESTING.md](../TESTING.md) section 10 on Zen 1.25b / Windows 11 (v0.2.0, 2026-11-30). Revisions as above; Firefox commit `9c70d5d4` = `FIREFOX_161_0_RELEASE`.
 
 ### Sine runtime
 

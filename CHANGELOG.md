@@ -6,7 +6,7 @@ Sine only offers an update when `updatedAt` in `theme.json` changes, so every re
 
 ## [Unreleased]
 
-## [0.2.0] - unreleased (Milestone 2: pick icons by name)
+## [0.2.0] - 2026-11-30 (Milestone 2: pick icons by name)
 
 ### Added
 - Optional JS layer (`js/zcci.uc.mjs`, Sine with "Enable installing JS from unofficial sources" on):
