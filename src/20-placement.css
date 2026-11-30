@@ -1,0 +1,156 @@
+/*
+ * Drawing the custom icon on a tab.
+ *
+ * Tab markup in Zen 1.25b (Firefox tab.mjs:26-53 + Zen tab-mjs.patch):
+ *   .tabbrowser-tab > .tab-stack > .tab-content >
+ *     .tab-reset-pin-button, .tab-icon-stack > (…, img.tab-icon-image, …),
+ *     .tab-audio-button, .tab-label-container, .tab-note-icon,
+ *     .tab-close-button, .tab-reset-button, [glance only] nested .tabbrowser-tab
+ *
+ * Every selector uses child combinators from the tab, because Zen's Glance puts a
+ * whole second .tabbrowser-tab[zen-glance-tab] inside .tab-content
+ * (Zen ZenGlanceManager.mjs:392-393). Glance tabs themselves are skipped.
+ *
+ * The icon is always a pseudo-element, so nothing is added to the DOM:
+ *   before-favicon   .tab-content::before  (a flex item before the favicon)
+ *   after-label      .tab-content::after   (moved after the title with `order`)
+ *   badge / replace  .tab-icon-stack::after (an extra layer in the favicon's grid)
+ *
+ * Contexts:
+ *   labelless   collapsed sidebar or Essentials: always a badge
+ *   labelled    expanded sidebar (or horizontal tabs), not an Essential: follows placement
+ */
+
+/* ---- Paint, shared by every placement ------------------------------------ */
+
+.tabbrowser-tab[usercontextid]:not([zen-glance-tab]) > .tab-stack > .tab-content::before,
+.tabbrowser-tab[usercontextid]:not([zen-glance-tab]) > .tab-stack > .tab-content::after,
+.tabbrowser-tab[usercontextid]:not([zen-glance-tab]) > .tab-stack > .tab-content > .tab-icon-stack::after {
+  /* No `content` here: a placement rule below opts each box in. */
+  flex-shrink: 0;
+  pointer-events: none;
+  background: var(--zcci-icon, none) center / contain no-repeat;
+  /* Only SVGs from chrome:, resource: or favicon URLs honour context-fill
+     (layout/svg/SVGContextPaint.cpp:26-90); harmless for everything else. */
+  -moz-context-properties: fill, fill-opacity;
+  fill: var(--identity-icon-color, currentColor);
+}
+
+/* Silhouette tint: the image becomes a mask over the container colour.
+   --identity-icon-color comes from the tab's identity-color-<c> class
+   (usercontext.css:13-101). Works for any image with transparency. */
+@media -moz-pref("mod.zcci.tint") {
+  .tabbrowser-tab[usercontextid]:not([zen-glance-tab]) > .tab-stack > .tab-content::before,
+  .tabbrowser-tab[usercontextid]:not([zen-glance-tab]) > .tab-stack > .tab-content::after,
+  .tabbrowser-tab[usercontextid]:not([zen-glance-tab]) > .tab-stack > .tab-content > .tab-icon-stack::after {
+    background: var(--identity-icon-color, currentColor);
+    mask: var(--zcci-icon, none) center / contain no-repeat;
+  }
+}
+
+/* ---- Badge ------------------------------------------------------------------ */
+/* .tab-icon-stack is a XUL <stack>, i.e. display: grid where every child sits in
+   grid-area 1 / 1 (toolkit/content/xul.css:472-482). That rule does not match
+   pseudo-elements, so the badge sets its own grid-area to overlay the favicon. */
+
+:is(:root:not([zen-sidebar-expanded="true"]) .tabbrowser-tab, .tabbrowser-tab[zen-essential])[usercontextid]:not([zen-glance-tab]) > .tab-stack > .tab-content > .tab-icon-stack::after {
+  content: "";
+  grid-area: 1 / 1;
+  justify-self: end;
+  align-self: end;
+  z-index: 1;
+  width: calc(var(--zcci-on, 0) * var(--zcci-badge-size));
+  height: calc(var(--zcci-on, 0) * var(--zcci-badge-size));
+  margin-inline-end: calc(var(--zcci-img-me, 0px) - var(--zcci-badge-offset));
+  margin-block-end: calc(-1 * var(--zcci-badge-offset));
+}
+
+@media -moz-pref("mod.zcci.placement", "badge") {
+  :root[zen-sidebar-expanded="true"] .tabbrowser-tab[usercontextid]:not([zen-glance-tab], [zen-essential]) > .tab-stack > .tab-content > .tab-icon-stack::after {
+    content: "";
+    grid-area: 1 / 1;
+    justify-self: end;
+    align-self: end;
+    z-index: 1;
+    width: calc(var(--zcci-on, 0) * var(--zcci-badge-size));
+    height: calc(var(--zcci-on, 0) * var(--zcci-badge-size));
+    margin-inline-end: calc(var(--zcci-img-me, 0px) - var(--zcci-badge-offset));
+    margin-block-end: calc(-1 * var(--zcci-badge-offset));
+  }
+}
+
+/* ---- Before the favicon (default) ------------------------------------------- */
+/* Default = no placement pref, or one this file doesn't know. */
+
+@media not (-moz-pref("mod.zcci.placement", "replace-favicon") or -moz-pref("mod.zcci.placement", "badge") or -moz-pref("mod.zcci.placement", "after-label")) {
+  :root[zen-sidebar-expanded="true"] .tabbrowser-tab[usercontextid]:not([zen-glance-tab], [zen-essential], [zen-pinned-changed="true"]) > .tab-stack > .tab-content::before {
+    content: "";
+    align-self: center;
+    width: calc(var(--zcci-on, 0) * var(--zcci-size));
+    height: calc(var(--zcci-on, 0) * var(--zcci-size));
+    margin-inline-end: calc(var(--zcci-on, 0) * var(--zcci-gap));
+  }
+
+  /* A pinned tab whose URL changed shows Zen's reset-pin button at the start and
+     moves the favicon over it with position: absolute (Zen vertical-tabs.css:674-685),
+     so there is no room before the favicon. Use a badge there instead. */
+  :root[zen-sidebar-expanded="true"] .tabbrowser-tab[usercontextid][zen-pinned-changed="true"]:not([zen-glance-tab], [zen-essential]) > .tab-stack > .tab-content > .tab-icon-stack::after {
+    content: "";
+    grid-area: 1 / 1;
+    justify-self: end;
+    align-self: end;
+    z-index: 1;
+    width: calc(var(--zcci-on, 0) * var(--zcci-badge-size));
+    height: calc(var(--zcci-on, 0) * var(--zcci-badge-size));
+    margin-inline-end: calc(var(--zcci-img-me, 0px) - var(--zcci-badge-offset));
+    margin-block-end: calc(-1 * var(--zcci-badge-offset));
+  }
+}
+
+/* ---- Replace the favicon ---------------------------------------------------- */
+
+@media -moz-pref("mod.zcci.placement", "replace-favicon") {
+  :root[zen-sidebar-expanded="true"] .tabbrowser-tab[usercontextid]:not([zen-glance-tab], [zen-essential]) > .tab-stack > .tab-content > .tab-icon-stack::after {
+    content: "";
+    grid-area: 1 / 1;
+    justify-self: end;
+    align-self: center;
+    z-index: 1;
+    width: calc(var(--zcci-on, 0) * var(--zcci-size));
+    height: calc(var(--zcci-on, 0) * var(--zcci-size));
+    /* Centre on the favicon: it is --icon-size wide (Firefox tabs.css:454-458). */
+    margin-inline-end: calc(var(--zcci-img-me, 0px) + (var(--icon-size, 16px) - var(--zcci-size)) / 2);
+  }
+
+  /* Hide the favicon only when this tab really has an icon: inset(50%) clips
+     everything, inset(0) clips nothing. Neither Firefox nor Zen sets clip-path on
+     .tab-icon-image, so no !important is needed. */
+  :root[zen-sidebar-expanded="true"] .tabbrowser-tab[usercontextid]:not([zen-glance-tab], [zen-essential]) > .tab-stack > .tab-content > .tab-icon-stack > .tab-icon-image {
+    clip-path: inset(calc(var(--zcci-on, 0) * 50%));
+  }
+
+  /* While loading, let Firefox's throbber show instead of the icon. */
+  :root[zen-sidebar-expanded="true"] .tabbrowser-tab[usercontextid][busy]:not([zen-glance-tab], [zen-essential]) > .tab-stack > .tab-content > .tab-icon-stack::after {
+    display: none;
+  }
+}
+
+/* ---- After the tab title ---------------------------------------------------- */
+/* ::after is the last flex item in .tab-content, after the close button. Giving it
+   and everything up to the title the same `order: -1` keeps their DOM order and
+   moves the icon to just after the title. Zen sets no `order` on these children. */
+
+@media -moz-pref("mod.zcci.placement", "after-label") {
+  :root[zen-sidebar-expanded="true"] .tabbrowser-tab[usercontextid]:not([zen-glance-tab], [zen-essential]) > .tab-stack > .tab-content > :is(.tab-reset-pin-button, .tab-icon-stack, .tab-audio-button, .tab-label-container) {
+    order: -1;
+  }
+
+  :root[zen-sidebar-expanded="true"] .tabbrowser-tab[usercontextid]:not([zen-glance-tab], [zen-essential]) > .tab-stack > .tab-content::after {
+    content: "";
+    order: -1;
+    align-self: center;
+    width: calc(var(--zcci-on, 0) * var(--zcci-size));
+    height: calc(var(--zcci-on, 0) * var(--zcci-size));
+    margin-inline-start: calc(var(--zcci-on, 0) * var(--zcci-gap));
+  }
+}

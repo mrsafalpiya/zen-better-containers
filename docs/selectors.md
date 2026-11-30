@@ -1,0 +1,68 @@
+# Selectors and APIs, traced to source
+
+Everything the mod relies on from Zen or Firefox, why, and where it comes from. Read from source, not tested at runtime; [TESTING.md](../TESTING.md) is the runtime check.
+
+**Sources**
+- **Zen**: `zen-browser/desktop` tag `1.25b` (commit `046d15f257de5cd1863173fe2b353692238efbe4`). Zen 1.25b builds on Firefox 161.0 (`surfer.json:6-11`).
+- **FF**: `mozilla-firefox/firefox` tag `FIREFOX_161_0_RELEASE`.
+- **Sine**: `CosmoCreeper/Sine` `main@fb0bd4ca6af888f10648e126947f7d1f82228433` (v2.3.4; latest stable release v2.3.3).
+
+Line numbers are at those revisions. When Zen updates, re-check the rows marked **fragile** first.
+
+## Tabs
+
+| Selector / thing | Used in | Why | Source |
+|---|---|---|---|
+| `.tabbrowser-tab[usercontextid="N"]` | generated slot rules | The only per-container hook on a tab. Set only for container tabs; removed (never `"0"`) for others. | FF `browser/components/tabbrowser/content/tab.mjs:991-1005`, `:299-303`; FF `browser/components/tabbrowser/Tabbrowser.sys.mjs:4748-4751`, `:860-863` |
+| `.tabbrowser-tab.identity-icon-<name>` | generated remap fallback | Firefox adds `identity-icon-<icon>` and `identity-color-<color>` classes to container tabs. Guarded by `[usercontextid]` because the classes may stay after a tab leaves its container (setTabStyle returns early). | FF `toolkit/components/contextualidentity/ContextualIdentityService.sys.mjs:941-964` |
+| `--identity-icon-color` | tint, `fill` | Set by `.identity-color-<c>` on the tab. Zen locks Nova off, so `--identity-color` is not defined. | FF `browser/components/contextualidentity/content/usercontext.css:13-101`; Zen `prefs/firefox/browser.yaml:116-118` |
+| `.tabbrowser-tab > .tab-stack > .tab-content` | every placement | Tab markup. Zen adds `.tab-reset-pin-button` first, `.zen-media-notes` in the icon stack, a sublabel, and makes close a `<box>`. | FF `tab.mjs:26-53`; Zen `src/browser/components/tabbrowser/content/tab-mjs.patch:9-26` |
+| child combinators everywhere, `:not([zen-glance-tab])` | every rule | Glance appends a whole `.tabbrowser-tab[zen-glance-tab]` inside the parent's `.tab-content`. Descendant selectors would also hit it. **fragile** | Zen `src/zen/glance/ZenGlanceManager.mjs:392-393`, `:368-370`, `:388-390` |
+| `.tab-content::before` | before-favicon | A zero-size flex item when the tab has no icon. Neither Firefox nor Zen styles `.tab-content::before/::after`. | `grep` of FF `browser/themes/shared/tabbrowser/tabs.css` and Zen `src/` |
+| `.tab-content::after` + `order: -1` on `.tab-reset-pin-button, .tab-icon-stack, .tab-audio-button, .tab-label-container` | after-label | Moves the icon from after the close button to just after the title, keeping DOM order otherwise. Zen sets no `order` on tab content children. **fragile** | Zen `src/zen/tabs/zen-tabs/vertical-tabs.css` (only `order` rules are on toolbars: `:265`, `:929`, `:1115`, `:1128`, `:1223`) |
+| `.tab-icon-stack::after` with `grid-area: 1 / 1` | badge, replace-favicon | `.tab-icon-stack` is a XUL `<stack>`, i.e. `display: grid` with every child in `1 / 1`. That rule matches elements only, so the pseudo-element places itself. | FF `toolkit/content/xul.css:472-482` |
+| `--toolbarbutton-padding-inner` (as `--zcci-img-me`) | badge/replace alignment | The favicon's inline-end margin in the expanded sidebar is `var(--toolbarbutton-padding-inner)`; `0` when collapsed and on Essentials. The overlay copies it to line up with the favicon. **fragile** | Zen `vertical-tabs.css:730-734` (expanded), `:899-916` (collapsed), `:1284-1327` (Essentials) |
+| `--icon-size` | replace-favicon centring | Width/height of the favicon. | FF `tabs.css:454-458` |
+| `.tab-icon-image` `clip-path` | replace-favicon | Hides the favicon only when `--zcci-on` is 1. No Firefox or Zen rule sets `clip-path` on it. | grep FF `tabs.css`, Zen `src/` |
+| `.tabbrowser-tab[busy]` | replace-favicon | Tab is loading; the replacement is hidden so Firefox's throbber shows. | FF tab `busy` attribute, `.tab-throbber` in `tab.mjs:26-53` |
+| `.tabbrowser-tab[pinned]:not([zen-essential])` | show_on_pinned | Pinned tabs. Zen hides `#pinned-tabs-container` and shows pinned tabs as full rows in the space. | Zen `src/zen/spaces/ZenSpace.mjs:76`; `vertical-tabs.css:519-521` |
+| `.tabbrowser-tab[zen-essential]` | Essentials always badge, show_on_essentials | `zen-essential="true"`; Essentials render as an icon-only grid. Essentials keep `usercontextid`. | Zen `src/zen/tabs/ZenPinnedTabManager.mjs:538`, `:553`, `:1055-1057`; `vertical-tabs.css:1242-1327` |
+| `.tabbrowser-tab[zen-pinned-changed="true"]` | before-favicon falls back to badge | The favicon stack is `position: absolute` over the reset-pin button. **fragile** | Zen `ZenPinnedTabManager.mjs:1013`; `vertical-tabs.css:674-685` |
+| `:root[zen-sidebar-expanded="true"]` / `:root:not(...)` | labelled vs labelless context | Set on `:root` and `#navigator-toolbox` when the sidebar is expanded; always set with horizontal tabs; absent in the collapsed sidebar and the little window. Labels are hidden when collapsed. | Zen `src/zen/common/modules/ZenVerticalTabsManager.mjs:397-398`, `:441-447`; `vertical-tabs.css:895-897` |
+| `.tab-stack > .tab-background > .tab-context-line` | hide_container_line | Firefox's container line, coloured with `--identity-icon-color`; Zen makes it a 3px start-edge bar. No opacity rule on it in either. | FF `tabs.css:1193-1207`; Zen `vertical-tabs.css:390-398`, `src/zen/tabs/zen-tabs.css:14-18` |
+| split view `tab-group[split-view-group]`, `[split-view="true"]` | (not targeted) | Split tabs are ordinary tabs in a narrow flex row; the default rules apply. | Zen `src/zen/split-view/ZenViewSplitter.mjs:1713-1714`, `zen-split-group.inc.css:34-103` |
+| compact mode `:root[zen-compact-mode="true"]` | (not targeted) | Auto-hide only; independent of collapsed vs expanded. | Zen `src/zen/compact-mode/ZenCompactMode.mjs:379-380` |
+
+## Built-in icon remaps
+
+| Selector / thing | Used in | Why | Source |
+|---|---|---|---|
+| `.identity-icon-<name> { --identity-icon }` | generated remap-ui | Firefox sets `--identity-icon: url("resource://usercontext-content/<name>.svg")` per class. Overridden with `!important` because usercontext.css is author-origin and this mod is user-origin. | FF `usercontext.css:103-153` |
+| Built-in names | `scripts/config.mjs` | fingerprint, briefcase, dollar, cart, vacation, gift, food, fruit, pet, tree, chill, circle, fence | FF `ContextualIdentityService.sys.mjs:99-113` |
+| Consumers of `--identity-icon` | reached by remaps | URL bar `#userContext-indicator`, all-tabs `.subviewbutton[usercontextid]`, menus `.menuitem-iconic[data-usercontextid]` (via `--menuitem-icon`), tab hover preview, container editor swatches | FF `usercontext.css:198-229`; `toolkit/themes/shared/menu.css:396-400`; `browser/themes/shared/tabbrowser/tab-hover-preview.css:75-89`; `Tabbrowser.sys.mjs:890-944` |
+| Not reached | known limits | URL-bar switch-to-tab results (`<img src>` + inline `--user-context-icon`), about:preferences list (`<img>` in `moz-box-item` shadow DOM, CSP without `file:`), container dialog (CSP `img-src resource: chrome:`), Zen little-window pill (`<image src>`), Zen settings window list | FF `browser/components/urlbar/UrlbarView.mjs:3916-3921`, `:4000-4001`; `browser/components/preferences/config/containers.mjs:139-154`; `toolkit/content/widgets/lit-utils.mjs:660-665`; `browser/components/preferences/preferences.xhtml:15`; `browser/components/preferences/dialogs/containers.xhtml:7-8`; Zen `src/zen/common/modules/ZenLittleWindowChrome.mjs:770-843`, `src/zen/settings/sections/ZenSettingsContainers.mjs:136-171` |
+
+## Preferences and CSS plumbing
+
+| Thing | Why | Source |
+|---|---|---|
+| `@media -moz-pref("p")` | True for a bool `true`, non-zero int, or **non-empty string**; false when the pref doesn't exist. Used to switch slots on only when filled. | FF `layout/style/GeckoBindings.cpp:1597-1619`, `:1654-1668` |
+| `@media -moz-pref("p", "v")` / `-moz-pref("p", false)` | Exact typed match. A missing pref matches nothing, so `-moz-pref("p", false)` means "explicitly off". | FF `GeckoBindings.cpp:1669`; `servo/components/style/queries/condition.rs:592-602`, `:625-631` |
+| `-moz-pref()` only in non-author sheets | Zen's mods sheet, Sine's chrome sheet and `userChrome.css` are user-origin. Re-evaluated on pref change. | FF `condition.rs:622-624`; `servo/components/style/parser.rs:304-306`; `GeckoBindings.cpp:1641-1651`; Zen `src/zen/mods/ZenStyleSheetCache.cpp:50`; Sine `src/services/stylesheets.sys.mjs:177` |
+| String pref → `--mod-zcci-id_1` on `:root` | Dots become hyphens, underscores kept, value inserted raw. Zen: inline style, removed when `""`. Sine: a `:root {}` rule, only for prefs that exist. Only in browser windows (Zen). | Zen `src/zen/mods/ZenMods.mjs:10`, `:196`, `:242-249`, `src/zen/common/modules/ZenCommonUtils.mjs:31-33`; Sine `stylesheets.sys.mjs:147-160`, `:150` |
+| Defaults are lazy in Sine | Defaults are written only when the settings page builds the pref, so CSS defaults must hold when a pref is missing. Strings without `defaultValue` become `""`. Since v2.3 only `defaultValue` (not `default`) is read. | Sine `src/core/preferences.sys.mjs:223-225`, `:253-258`; `manager.sys.mjs:906`; commits `c54dede`, `5e1474f` |
+| Relative `url()` in a variable | Resolves against the stylesheet that uses the `var()`, not where it was set, so only absolute URLs are documented. | FF `servo/components/style/properties/mod.rs:1668-1701`; CSS Variables 1 §2.1 |
+| `file:` images in browser.xhtml | Allowed: the document CSP has no `img-src`, and userChrome/mod sheets carry the system principal. | FF `browser/base/content/browser.xhtml:25`; `layout/style/GlobalStyleSheetCache.cpp:559-560`; `dom/security/nsCSPService.cpp:115-122` |
+| SVG `context-fill` | Honoured only for `chrome:`, `resource:`, favicon URLs (pref `svg.context-properties.content.enabled` defaults to false), hence the mask-based silhouette tint. | FF `layout/svg/SVGContextPaint.cpp:26-90`; `image/VectorImage.cpp:1212-1239`; `modules/libpref/init/StaticPrefList.yaml:20011-20014` |
+| `mask` + `background-color` | Tints any image's alpha; loads with CORS, which the system principal passes. | FF `servo/components/style/properties/longhands.toml:2375-2385`; `netwerk/protocol/http/nsCORSListenerProxy.cpp:1166-1171` |
+
+## Mod packaging
+
+| Thing | Why | Source |
+|---|---|---|
+| Sine install string `user/repo` | Fetches `theme.json` from `main`, then the repo zip. `user/repo/tree/<branch>` installs a branch. | Sine `src/core/manager.sys.mjs:696-701`, `:728-769`, `:843` |
+| `style.chrome`, `preferences` set explicitly | Sine guesses by filename otherwise. | Sine `manager.sys.mjs:781-814`, `:865-905` |
+| `updatedAt` | Sine updates only when it gets newer; `version` is display-only. | Sine `manager.sys.mjs:580-583` |
+| `readme`, `image` absolute URLs | Used as-is by Sine's marketplace view. | Sine `src/services/marketplace.sys.mjs:60`, `:117-120` |
+| `separator`, `conditions` | Sine-only preference features. Zen's native Mods skip unknown types; the Zen store validator would reject them. | Sine `preferences.sys.mjs:18-25`, `:27-70`; Zen `src/browser/components/preferences/zen-settings.js:699-703` |
+| Zen native Mods | Store-only install, CSS-only. | Zen `src/zen/mods/ZenMods.mjs:321-324`, `:636-659` |
