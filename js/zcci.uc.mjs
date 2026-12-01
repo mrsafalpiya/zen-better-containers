@@ -1,10 +1,13 @@
 // Zen Better Containers: optional JS layer (Sine .uc.mjs).
 // https://github.com/mrsafalpiya/zen-better-containers
 //
-// Adds a picker for custom icons by container name (tab context menu, a toolbar
-// button, and a section in the mod's Sine settings), copies the chosen image into
-// <profile>/chrome/zen-container-custom-icon/, and feeds it to the CSS layer
-// (chrome.css), which does all the drawing.
+// - Custom icons: a picker by container name (tab context menu, a toolbar button,
+//   and a section in the mod's Sine settings) copies the chosen image into
+//   <profile>/chrome/zen-container-custom-icon/ and feeds it to the CSS layer
+//   (chrome.css), which does all the drawing.
+// - Dynamic spaces: in a space marked dynamic, a new blank tab first asks which of
+//   the space's allowed containers to use (the container chooser). Set up from the
+//   space's right-click menu or the mod's Sine settings.
 //
 // Rules this file keeps:
 // - One file. Sine keys unload callbacks by the calling file's URL and does not
@@ -12,7 +15,11 @@
 // - Safe to run again: Sine unloads and re-imports this module in every window
 //   whenever any Sine mod is toggled, installed or updated (manager.sys.mjs:50-75).
 // - Never writes containers.json or container definitions; never writes the
-//   mod.zcci.id_* slots. No network access, no telemetry.
+//   mod.zcci.id_* slots. The only Zen data it changes is a space's own container,
+//   set to "none" when the user marks that space dynamic. No network access, no
+//   telemetry.
+// - Methods of Zen/Firefox objects it wraps are restored on unload, and a wrapper
+//   left by an earlier instance is never stacked on (see wrapMethod).
 // - Any failure is logged and leaves chrome.css working on its own.
 //
 // Sources for every API used are in docs/selectors.md ("JS layer").
@@ -22,6 +29,9 @@
 // "zcci" for the same reason (docs/adr/0002).
 const MOD_IDS = ["zen-better-containers", "zen-container-custom-icon"];
 const PREF_MAP = "mod.zcci.map";
+const PREF_DYNAMIC = "mod.zcci.dynamic";
+const NO_CONTAINER = "0";
+const ORIGINAL = "__zcciOriginal"; // property a wrapper keeps its original method in
 const RES_ROOT = "zcci"; // resource://zcci/ -> the icon folder
 const EXTS = ["png", "svg", "webp", "ico"];
 const WIDGET_ID = "zcci-button";
@@ -37,6 +47,10 @@ const IDENTITY_TOPICS = [
 // (toolkit/components/contextualidentity/moz.build:14-16, FIREFOX_161_0_RELEASE).
 const { ContextualIdentityService: CIS } = ChromeUtils.importESModule(
   "moz-src:///toolkit/components/contextualidentity/ContextualIdentityService.sys.mjs",
+);
+
+const { PrivateBrowsingUtils } = ChromeUtils.importESModule(
+  "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
 );
 
 const ICON_DIR = PathUtils.join(PathUtils.profileDir, "chrome", "zen-container-custom-icon");
@@ -89,6 +103,8 @@ function listContainers() {
     name: CIS.getUserContextLabel(identity.userContextId),
     builtInUrl: CIS.getContainerIconURL(identity.icon),
     color: CIS.getContainerColorCode(identity.color),
+    icon: identity.icon,
+    colorName: identity.color,
   }));
 }
 
@@ -148,6 +164,171 @@ async function resetIcon(id) {
   }
 }
 
+// ---- Dynamic spaces model -----------------------------------------------------------
+
+/** { "<space uuid>": { on, allowed: ["0", "3", …], last } }. "0" is "No container".
+    `allowed` is kept while a space is switched off, so switching back restores it. */
+function readDynamic() {
+  const cfg = {};
+  try {
+    const parsed = JSON.parse(Services.prefs.getStringPref(PREF_DYNAMIC, "{}"));
+    for (const [uuid, entry] of Object.entries(parsed ?? {})) {
+      if (!entry || typeof entry !== "object") continue;
+      const ids = Array.isArray(entry.allowed) ? entry.allowed.map(String) : [];
+      const last = String(entry.last ?? "");
+      cfg[uuid] = {
+        on: entry.on === true,
+        allowed: [...new Set(ids.filter((id) => /^\d+$/.test(id)))],
+        last: /^\d+$/.test(last) ? last : null,
+      };
+    }
+  } catch (e) {
+    console.error(LOG, `ignoring unreadable ${PREF_DYNAMIC}`, e);
+  }
+  return cfg;
+}
+
+function writeDynamic(cfg) {
+  Services.prefs.setStringPref(PREF_DYNAMIC, JSON.stringify(cfg));
+}
+
+/** Every container a space can allow: "No container" first, then Firefox's order
+    (the order createUserContextMenu uses). */
+function containerChoices() {
+  return [{ id: NO_CONTAINER, name: "No container" }, ...listContainers()];
+}
+
+/** A space's allowed containers that still exist, in containerChoices order. */
+function allowedChoices(entry) {
+  const allowed = new Set(entry?.allowed ?? []);
+  return containerChoices().filter((choice) => allowed.has(choice.id));
+}
+
+/** A space is dynamic only while switched on with at least 2 allowed containers. */
+function isDynamic(entry) {
+  return !!entry?.on && allowedChoices(entry).length >= 2;
+}
+
+/** A space never set up yet starts with every container allowed. */
+function newEntry() {
+  return { on: false, allowed: listContainers().map((c) => c.id), last: null };
+}
+
+function updateSpace(uuid, change) {
+  const cfg = readDynamic();
+  const entry = (cfg[uuid] ??= newEntry());
+  change(entry);
+  writeDynamic(cfg);
+  return entry;
+}
+
+/** A non-private browser window, preferring the most recent. Spaces are shared by all
+    of them (ZenSpaceManager.mjs:1556-1565, gZenWindowSync). */
+function mainBrowserWindow() {
+  const recent = Services.wm.getMostRecentWindow("navigator:browser");
+  if (recent && !PrivateBrowsingUtils.isWindowPrivate(recent)) return recent;
+  for (const win of Services.wm.getEnumerator("navigator:browser")) {
+    if (!win.closed && !PrivateBrowsingUtils.isWindowPrivate(win)) return win;
+  }
+  return null;
+}
+
+/** [{ uuid, name, emoji }], or null when no browser window can tell us. */
+function listSpaces() {
+  const zw = mainBrowserWindow()?.gZenWorkspaces;
+  if (typeof zw?.getWorkspaces !== "function") return null;
+  return zw.getWorkspaces().map((space) => ({
+    uuid: space.uuid,
+    name: space.name || "Untitled space",
+    // `icon` is an emoji or an image URL (ZenSpaceIcons.mjs); only show emoji.
+    emoji: typeof space.icon === "string" && space.icon && !/[:/]/.test(space.icon) ? space.icon : "",
+  }));
+}
+
+/** Mark a space dynamic or not. Marking it dynamic also sets Zen's own container for
+    the space to "none", the way Zen's space menu does (ZenSpaceManager.mjs:3252-3265). */
+function setDynamic(uuid, on) {
+  const entry = updateSpace(uuid, (e) => {
+    e.on = on && allowedChoices(e).length >= 2;
+  });
+  if (!entry.on) return;
+  try {
+    const zw = mainBrowserWindow()?.gZenWorkspaces;
+    const space = zw?.getWorkspaceFromId(uuid);
+    if (space && space.containerTabId) {
+      space.containerTabId = 0;
+      Promise.resolve(zw.saveWorkspace(space)).catch((e) =>
+        console.error(LOG, "could not save the space's container", e),
+      );
+    }
+  } catch (e) {
+    console.error(LOG, "could not clear the space's own container", e);
+  }
+}
+
+/** Allow or disallow one container. A dynamic space keeps at least 2. */
+function toggleAllowed(uuid, id) {
+  updateSpace(uuid, (e) => {
+    if (e.allowed.includes(id)) {
+      if (isDynamic(e) && allowedChoices(e).length <= 2) return;
+      e.allowed = e.allowed.filter((x) => x !== id);
+    } else {
+      e.allowed.push(id);
+    }
+  });
+}
+
+/** A deleted container leaves every allowed list; a space left with fewer than 2
+    stops being dynamic. */
+function dropContainer(id) {
+  const cfg = readDynamic();
+  let changed = false;
+  for (const entry of Object.values(cfg)) {
+    if (entry.allowed.includes(id)) {
+      entry.allowed = entry.allowed.filter((x) => x !== id);
+      changed = true;
+    }
+    if (entry.last === id) {
+      entry.last = null;
+      changed = true;
+    }
+    if (entry.on && allowedChoices(entry).length < 2) {
+      entry.on = false;
+      changed = true;
+    }
+  }
+  if (changed) writeDynamic(cfg);
+}
+
+/** Filter chooser options as the user types: prefix matches first, then substring
+    matches, each in their original order, ignoring case. */
+function filterOptions(options, query) {
+  const q = query.trim().toLocaleLowerCase();
+  if (!q) return options;
+  const prefix = [];
+  const inside = [];
+  for (const option of options) {
+    const name = option.name.toLocaleLowerCase();
+    if (name.startsWith(q)) prefix.push(option);
+    else if (name.includes(q)) inside.push(option);
+  }
+  return [...prefix, ...inside];
+}
+
+/** Replace obj[name] with make(original) and return an undo function. A wrapper left
+    by an earlier instance that missed its unload is unwrapped first, so wrappers
+    never stack. */
+function wrapMethod(obj, name, make) {
+  let original = obj[name];
+  while (typeof original?.[ORIGINAL] === "function") original = original[ORIGINAL];
+  const wrapper = make(original);
+  wrapper[ORIGINAL] = original;
+  obj[name] = wrapper;
+  return () => {
+    if (obj[name] === wrapper) obj[name] = original;
+  };
+}
+
 // ---- Shared UI -------------------------------------------------------------------
 
 const UI_CSS = `
@@ -159,6 +340,27 @@ const UI_CSS = `
 .zcci-note { opacity: 0.7; font-size: 0.9em; }
 .zcci-empty { opacity: 0.7; }
 #${WIDGET_ID} { list-style-image: url("resource://usercontext-content/fingerprint.svg"); }
+
+#zcci-chooser { --panel-padding: 0; }
+.zcci-chooser { width: 420px; display: flex; flex-direction: column; gap: 6px; padding: 8px; }
+.zcci-chooser-title { padding: 2px 6px; font-size: 0.9em; opacity: 0.75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zcci-chooser-input { font: inherit; font-size: 1.1em; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--arrowpanel-border-color, ThreeDShadow); background: var(--toolbar-field-background-color, Field); color: var(--toolbar-field-color, FieldText); outline: none; }
+.zcci-chooser-list { display: flex; flex-direction: column; max-height: 50vh; overflow-y: auto; }
+.zcci-option { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 6px; }
+.zcci-option[aria-selected="true"] { background: color-mix(in srgb, var(--zen-primary-color, AccentColor) 30%, transparent); }
+.zcci-option-dot { width: 8px; height: 8px; flex-shrink: 0; border-radius: 50%; background: var(--identity-tab-color, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 35%, transparent); }
+.zcci-option-icon { width: 16px; height: 16px; flex-shrink: 0; background: var(--identity-icon, none) center / contain no-repeat; -moz-context-properties: fill; fill: var(--identity-icon-color, currentColor); }
+.zcci-option-emoji { width: 16px; flex-shrink: 0; text-align: center; }
+.zcci-option-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zcci-option-key { opacity: 0.55; font-size: 0.85em; }
+.zcci-chooser-empty { padding: 7px 10px; opacity: 0.7; }
+
+.zcci-dynamic { display: flex; flex-direction: column; gap: 14px; padding: 8px; }
+.zcci-space { display: flex; flex-direction: column; gap: 6px; }
+.zcci-space-head { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.zcci-space-allowed { display: flex; flex-wrap: wrap; gap: 4px 16px; padding-inline-start: 28px; }
+.zcci-space-allowed label { display: flex; align-items: center; gap: 6px; }
+.zcci-space-allowed label.zcci-disabled { opacity: 0.6; }
 `;
 
 function html(doc, tag, className, text) {
@@ -223,6 +425,220 @@ function unloadUserSheet(win, uri) {
   }
 }
 
+/** A chooser option for a container (or "No container"). The icon carries the same
+    classes and data-usercontextid as Firefox's container menus, so custom icons and
+    remaps show here too (usercontext.css; buildIconCss). */
+function containerOption(choice) {
+  return {
+    id: choice.id,
+    name: choice.name,
+    render(doc, row) {
+      const dot = html(doc, "span", "zcci-option-dot");
+      const icon = html(doc, "span", "zcci-option-icon");
+      if (choice.id !== NO_CONTAINER) {
+        row.classList.add(`identity-color-${choice.colorName}`);
+        icon.classList.add(`identity-icon-${choice.icon}`);
+        icon.dataset.usercontextid = choice.id;
+      }
+      row.append(dot, icon);
+    },
+  };
+}
+
+/** A prompt in the middle of the window: a filter box over a list of options.
+    open() resolves with the chosen option's id, or null if dismissed. */
+class Chooser {
+  constructor(win) {
+    this.win = win;
+    this.doc = win.document;
+    this.panel = null;
+  }
+
+  get isOpen() {
+    return this.panel?.state === "open" || this.panel?.state === "showing";
+  }
+
+  build() {
+    const { doc } = this;
+    const panel = doc.createXULElement("panel");
+    panel.id = "zcci-chooser";
+    panel.setAttribute("type", "arrow");
+    panel.setAttribute("role", "dialog");
+    const box = html(doc, "div", "zcci-chooser");
+    this.titleEl = html(doc, "div", "zcci-chooser-title");
+    this.input = html(doc, "input", "zcci-chooser-input");
+    this.input.type = "text";
+    this.input.placeholder = "Type to filter, Enter to open";
+    this.input.setAttribute("aria-controls", "zcci-chooser-list");
+    this.listEl = html(doc, "div", "zcci-chooser-list");
+    this.listEl.id = "zcci-chooser-list";
+    this.listEl.setAttribute("role", "listbox");
+    box.append(this.titleEl, this.input, this.listEl);
+    panel.append(box);
+
+    this.input.addEventListener("input", () => this.refilter());
+    this.input.addEventListener("keydown", (event) => this.onKey(event));
+    this.listEl.addEventListener("click", (event) => {
+      const row = event.target.closest(".zcci-option");
+      if (row) this.finish(row.dataset.id);
+    });
+    this.listEl.addEventListener("mousemove", (event) => {
+      const row = event.target.closest(".zcci-option");
+      if (row) this.select(Number(row.dataset.index), false);
+    });
+    panel.addEventListener("popupshown", () => this.input.focus());
+    panel.addEventListener("popuphidden", () => {
+      const resolve = this.resolve;
+      this.resolve = null;
+      resolve?.(this.result);
+    });
+    doc.getElementById("mainPopupSet").append(panel);
+    this.panel = panel;
+  }
+
+  /** @param {{title: string, options: Array<{id, name, render}>, selectedId?: string}} */
+  open({ title, options, selectedId }) {
+    if (this.isOpen) return Promise.resolve(null);
+    if (!this.panel) this.build();
+    this.options = options;
+    this.preferredId = selectedId;
+    this.result = null;
+    this.titleEl.textContent = title;
+    this.panel.setAttribute("aria-label", title);
+    this.input.value = "";
+    this.refilter();
+    return new Promise((resolve) => {
+      this.resolve = resolve;
+      const { win } = this;
+      const width = 420;
+      const x = win.mozInnerScreenX + Math.max(0, (win.innerWidth - width) / 2);
+      const y = win.mozInnerScreenY + Math.round(win.innerHeight * 0.18);
+      this.panel.openPopupAtScreen(x, y, false);
+    });
+  }
+
+  refilter() {
+    const query = this.input.value;
+    this.visible = filterOptions(this.options, query);
+    const preferred = this.visible.findIndex((option) => option.id === this.preferredId);
+    this.index = !query.trim() && preferred >= 0 ? preferred : 0;
+    this.render(!query);
+  }
+
+  render(showKeys) {
+    const { doc } = this;
+    const rows = this.visible.map((option, index) => {
+      const row = html(doc, "div", "zcci-option");
+      row.setAttribute("role", "option");
+      row.dataset.id = option.id;
+      row.dataset.index = String(index);
+      option.render?.(doc, row);
+      row.append(html(doc, "span", "zcci-option-name", option.name));
+      if (showKeys && index < 9) row.append(html(doc, "span", "zcci-option-key", String(index + 1)));
+      return row;
+    });
+    if (!rows.length) rows.push(html(doc, "div", "zcci-chooser-empty", "No match"));
+    this.listEl.replaceChildren(...rows);
+    this.select(this.index, true);
+  }
+
+  select(index, scroll) {
+    this.index = index;
+    for (const row of this.listEl.querySelectorAll(".zcci-option")) {
+      const selected = Number(row.dataset.index) === index;
+      row.setAttribute("aria-selected", String(selected));
+      if (selected && scroll) row.scrollIntoView({ block: "nearest" });
+    }
+  }
+
+  onKey(event) {
+    const count = this.visible.length;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      if (count) this.select((this.index + (event.key === "ArrowDown" ? 1 : count - 1)) % count, true);
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      this.finish(this.visible[this.index]?.id);
+    } else if (
+      /^[1-9]$/.test(event.key) &&
+      !this.input.value &&
+      !event.ctrlKey &&
+      !event.altKey &&
+      !event.metaKey
+    ) {
+      // Number keys pick a row only while the filter is empty.
+      const option = this.visible[Number(event.key) - 1];
+      if (option) {
+        event.preventDefault();
+        this.finish(option.id);
+      }
+    }
+    // Escape: the panel closes itself, and popuphidden resolves with null.
+  }
+
+  finish(id) {
+    if (id === undefined || id === null) return;
+    this.result = id;
+    this.panel.hidePopup();
+  }
+
+  destroy() {
+    if (this.isOpen) this.panel.hidePopup();
+    this.panel?.remove();
+    this.panel = null;
+  }
+}
+
+/** The "Dynamic spaces" section of the mod's settings: per space, a switch and its
+    allowed containers. */
+function renderDynamic(doc, list) {
+  const spaces = listSpaces();
+  const rows = [];
+  if (!spaces) {
+    rows.push(html(doc, "div", "zcci-empty", "Open a browser window to see your spaces here."));
+  } else if (!listContainers().length) {
+    rows.push(html(doc, "div", "zcci-empty", "No containers yet."));
+  } else {
+    const cfg = readDynamic();
+    for (const space of spaces) {
+      const entry = cfg[space.uuid] ?? newEntry();
+      const dynamic = isDynamic(entry);
+      const allowed = allowedChoices(entry);
+      const block = html(doc, "div", "zcci-space");
+
+      const head = html(doc, "label", "zcci-space-head");
+      const on = html(doc, "input");
+      on.type = "checkbox";
+      on.checked = dynamic;
+      on.disabled = !dynamic && allowed.length < 2;
+      on.addEventListener("change", () => setDynamic(space.uuid, on.checked));
+      head.append(on, `${space.emoji ? `${space.emoji} ` : ""}${space.name}: ask which container for each new tab`);
+      block.append(head);
+
+      const boxes = html(doc, "div", "zcci-space-allowed");
+      const allowedIds = new Set(allowed.map((c) => c.id));
+      for (const choice of containerChoices()) {
+        const label = html(doc, "label");
+        const box = html(doc, "input");
+        box.type = "checkbox";
+        box.checked = allowedIds.has(choice.id);
+        box.disabled = dynamic && box.checked && allowed.length <= 2;
+        if (box.disabled) {
+          label.classList.add("zcci-disabled");
+          label.title = "A dynamic space needs at least 2 allowed containers";
+        }
+        box.addEventListener("change", () => toggleAllowed(space.uuid, choice.id));
+        label.append(box, choice.name);
+        boxes.append(label);
+      }
+      block.append(boxes);
+      rows.push(block);
+    }
+    if (!rows.length) rows.push(html(doc, "div", "zcci-empty", "No spaces yet."));
+  }
+  list.replaceChildren(...rows);
+}
+
 /** Generated per-container rules. They only set variables; chrome.css draws. */
 function buildIconCss(map) {
   const rules = [];
@@ -274,6 +690,233 @@ class BrowserWindowLayer {
     this.addContextMenu();
     // `||`: another window may already have handed us the widget during our await.
     this.ownsWidget = ensureWidget(win) || this.ownsWidget;
+    try {
+      this.installDynamicSpaces();
+    } catch (e) {
+      console.error(LOG, "dynamic spaces are unavailable", e);
+    }
+  }
+
+  // ---- Dynamic spaces --------------------------------------------------------------
+
+  /**
+   * Ctrl+T (cmd_newNavigatorTab), the space's "+ New Tab" button (ZenSpace.mjs:90-93),
+   * double-click on the tab strip (tabs.mjs:445-464) and middle-click on it
+   * (navigator-toolbox-js.patch, zen-tabs-wrapper) all call BrowserCommands.openTab
+   * (browser-sets.js:41-42). In a dynamic space we ask for a container first, then
+   * let openTab run as usual. Zen then opens its floating URL bar and only creates the
+   * tab when a URL is submitted, or opens a blank tab straight away when that URL bar
+   * is off (browser-commands-js.patch:28; ZenUrlbarController.mjs:85-160). Either
+   * way the tab gets its container from gZenWorkspaces.getContextIdIfNeeded inside
+   * addTab (Tabbrowser-sys-mjs.patch:382), which we wrap to hand out the choice.
+   */
+  installDynamicSpaces() {
+    const { win } = this;
+    const layer = this;
+    if (typeof win.BrowserCommands?.openTab !== "function") return;
+    if (typeof win.gZenWorkspaces?.getContextIdIfNeeded !== "function") return;
+
+    this.chooser = new Chooser(win);
+    this.pending = null;
+    this.openingNow = false;
+    this.unwraps = [
+      wrapMethod(win.BrowserCommands, "openTab", (original) =>
+        function zcciOpenTab(options) {
+          if (layer.unloaded) return original.apply(this, arguments);
+          // A second Ctrl+T while the chooser is open does nothing.
+          if (layer.chooser.isOpen) return undefined;
+          if (!layer.wantsChooser(options)) return original.apply(this, arguments);
+          const args = arguments;
+          layer.chooseThenOpen(() => original.apply(this, args));
+          return undefined;
+        },
+      ),
+      wrapMethod(win.gZenWorkspaces, "getContextIdIfNeeded", (original) =>
+        function zcciGetContextIdIfNeeded(userContextId, fromExternal) {
+          const chosen = layer.unloaded ? null : layer.takeChosenContainer(userContextId, fromExternal);
+          // [container, is the space's default, space to move the tab to]. No space to
+          // move to: a chosen tab stays in its dynamic space even with
+          // zen.workspaces.force-container-workspace on (ZenSpaceManager.mjs:3381-3424).
+          if (chosen !== null) return [chosen, false, undefined];
+          return original.apply(this, arguments);
+        },
+      ),
+    ];
+    // Zen removes zen-newtab when its floating URL bar closes (ZenUrlbarController.mjs:208-220):
+    // a choice not used by then is dropped.
+    this.urlbarObserver = new win.MutationObserver(() => {
+      if (!win.gURLBar.hasAttribute("zen-newtab")) this.pending = null;
+    });
+    this.urlbarObserver.observe(win.gURLBar, { attributes: true, attributeFilter: ["zen-newtab"] });
+    this.addSpaceMenu();
+  }
+
+  wantsChooser(options) {
+    const { win } = this;
+    if (options?.url) return false;
+    if (PrivateBrowsingUtils.isWindowPrivate(win)) return false;
+    // Ctrl+T while Zen's new-tab URL bar is open closes it (ZenUrlbarController.mjs:121-130).
+    if (win.gURLBar?.hasAttribute("zen-newtab")) return false;
+    if (options?.event && win.BrowserUtils.whereToOpenLink(options.event, false, true) === "window") {
+      return false;
+    }
+    // Zen also calls openTab by itself: at startup to focus an empty space
+    // (ZenSpaceManager.mjs:1129-1133) and when closing Glance leaves no tab
+    // (ZenGlanceManager.mjs:1192-1194). Those must not be held up or cancelled.
+    const stack = new Error().stack ?? "";
+    if (/ZenSpaceManager|ZenGlanceManager/.test(stack)) return false;
+    const zw = win.gZenWorkspaces;
+    return !!zw.workspaceEnabled && isDynamic(readDynamic()[zw.activeWorkspace]);
+  }
+
+  async chooseThenOpen(open) {
+    const { win } = this;
+    try {
+      const zw = win.gZenWorkspaces;
+      const space = zw.activeWorkspace;
+      const entry = readDynamic()[space];
+      const choices = allowedChoices(entry);
+      const id =
+        choices.length === 1
+          ? choices[0].id
+          : await this.chooser.open({
+              title: `New tab in ${zw.getActiveWorkspaceFromCache()?.name || "this space"}`,
+              options: choices.map(containerOption),
+              selectedId: this.preselect(space, entry, choices),
+            });
+      if (id === null || this.unloaded) return;
+      updateSpace(space, (e) => {
+        e.last = id;
+      });
+      // The user switched space while choosing: the tab would land elsewhere.
+      if (zw.activeWorkspace !== space) return;
+      this.pending = { id: Number(id), space };
+      this.openingNow = true;
+      try {
+        open();
+      } finally {
+        this.openingNow = false;
+      }
+      // Zen's URL bar didn't open, so the tab (if any) was created just now.
+      if (!win.gURLBar.hasAttribute("zen-newtab")) this.pending = null;
+    } catch (e) {
+      this.pending = null;
+      console.error(LOG, "could not open a tab in the chosen container", e);
+    }
+  }
+
+  /** The selected tab's container if it's in this space and allowed, else the last
+      container chosen in this space, else the first allowed one. */
+  preselect(space, entry, choices) {
+    const ids = new Set(choices.map((c) => c.id));
+    const tab = this.win.gBrowser.selectedTab;
+    if (tab?.getAttribute("zen-workspace-id") === space && !tab.hasAttribute("zen-empty-tab")) {
+      const id = tab.getAttribute("usercontextid") || NO_CONTAINER;
+      if (ids.has(id)) return id;
+    }
+    if (entry?.last && ids.has(entry.last)) return entry.last;
+    return choices[0]?.id;
+  }
+
+  /** The chosen container, once, for the tab opened right after choosing: during
+      openTab itself, or while Zen's new-tab URL bar is open. Only for tabs that don't
+      name a container and aren't external links. */
+  takeChosenContainer(userContextId, fromExternal) {
+    const { pending, win } = this;
+    if (!pending || userContextId != null || fromExternal === true) return null;
+    if (!this.openingNow && !win.gURLBar.hasAttribute("zen-newtab")) return null;
+    if (win.gZenWorkspaces.activeWorkspace !== pending.space) return null;
+    this.pending = null;
+    return pending.id;
+  }
+
+  /** "Dynamic space" submenu in the space's right-click menu (popups.inc:13-40). */
+  addSpaceMenu() {
+    const { doc } = this;
+    const popup = doc.getElementById("zenWorkspaceMoreActions");
+    if (!popup) return;
+    this.spaceMenu = doc.createXULElement("menu");
+    this.spaceMenu.id = "zcci-space-menu";
+    this.spaceMenu.setAttribute("label", "Dynamic space");
+    this.spaceMenuPopup = doc.createXULElement("menupopup");
+    this.spaceMenu.append(this.spaceMenuPopup);
+    const after = doc.getElementById("context_zenWorkspacesOpenInContainerTab");
+    if (after) after.after(this.spaceMenu);
+    else popup.prepend(this.spaceMenu);
+
+    this.spacePopup = popup;
+    this.onSpaceMenuShowing = (event) => {
+      try {
+        if (event.target === popup) {
+          // Same target rule as Zen's own handler (ZenSpaceManager.mjs:1393-1404): a
+          // space icon button names its space; anywhere else means the active space.
+          const node = popup.anchorNode || popup.triggerNode || event.explicitOriginalTarget;
+          const button = node?.closest?.("toolbarbutton");
+          this.spaceMenuUuid = button?.getAttribute("zen-workspace-id") || this.win.gZenWorkspaces.activeWorkspace;
+          this.spaceMenu.hidden =
+            PrivateBrowsingUtils.isWindowPrivate(this.win) ||
+            !this.win.gZenWorkspaces.shouldShowContainers ||
+            !listContainers().length;
+        } else if (event.target === this.spaceMenuPopup) {
+          this.fillSpaceMenu();
+        }
+      } catch (e) {
+        console.error(LOG, "could not show the Dynamic space menu", e);
+      }
+    };
+    popup.addEventListener("popupshowing", this.onSpaceMenuShowing);
+  }
+
+  fillSpaceMenu() {
+    const { doc } = this;
+    const uuid = this.spaceMenuUuid;
+    const entry = readDynamic()[uuid] ?? newEntry();
+    const dynamic = isDynamic(entry);
+    const allowed = allowedChoices(entry);
+    const allowedIds = new Set(allowed.map((c) => c.id));
+    const item = (attrs, onCommand) => {
+      const el = doc.createXULElement("menuitem");
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v !== false && v !== undefined) el.setAttribute(k, v === true ? "true" : v);
+      }
+      if (onCommand) {
+        el.addEventListener("command", () => {
+          onCommand();
+          this.fillSpaceMenu();
+        });
+      }
+      return el;
+    };
+    const items = [
+      item(
+        {
+          type: "checkbox",
+          label: "Ask which container for each new tab",
+          checked: dynamic,
+          disabled: !dynamic && allowed.length < 2,
+          closemenu: "none",
+        },
+        () => setDynamic(uuid, !dynamic),
+      ),
+      doc.createXULElement("menuseparator"),
+      item({ label: "Allowed containers", disabled: true }),
+    ];
+    for (const choice of containerChoices()) {
+      const checked = allowedIds.has(choice.id);
+      items.push(
+        item(
+          {
+            type: "checkbox",
+            label: choice.name,
+            checked,
+            disabled: dynamic && checked && allowed.length <= 2,
+            closemenu: "none",
+          },
+          () => toggleAllowed(uuid, choice.id),
+        ),
+      );
+    }
+    this.spaceMenuPopup.replaceChildren(...items);
   }
 
   applySheet() {
@@ -306,6 +949,7 @@ class BrowserWindowLayer {
       ) {
         const id = String(subject?.wrappedJSObject?.userContextId ?? "");
         if (id && id in readMap()) resetIcon(id);
+        if (id) dropContainer(id);
       }
     } catch (e) {
       console.error(LOG, "could not handle a container change", e);
@@ -399,6 +1043,13 @@ class BrowserWindowLayer {
       this.ctxSeparator?.remove();
       this.ctxMenu?.remove();
       this.panel?.remove();
+      for (const undo of this.unwraps ?? []) undo();
+      this.unwraps = null;
+      this.pending = null;
+      this.urlbarObserver?.disconnect();
+      this.chooser?.destroy();
+      this.spacePopup?.removeEventListener("popupshowing", this.onSpaceMenuShowing);
+      this.spaceMenu?.remove();
       this.doc.getElementById("userContext-indicator")?.removeAttribute("zcci-usercontextid");
       unloadUserSheet(win, this.sheetUri);
       this.sheetUri = null;
@@ -464,20 +1115,39 @@ class SettingsPageLayer {
     this.observer = new this.win.MutationObserver(() => this.attach());
     this.observer.observe(this.doc.documentElement, { childList: true, subtree: true });
     Services.prefs.addObserver(PREF_MAP, this.prefObserver);
+    Services.prefs.addObserver(PREF_DYNAMIC, this.prefObserver);
     for (const topic of IDENTITY_TOPICS) Services.obs.addObserver(this.identityObserver, topic);
+    // Spaces can change in a browser window meanwhile; refresh when coming back.
+    this.onFocus = () => this.render();
+    this.win.addEventListener("focus", this.onFocus);
     this.attach();
   }
 
-  /** Our section goes right after the `zcci-anchor` separator from preferences.json. */
+  /** Our sections go right after the `zcci-anchor` and `zcci-dynamic-anchor`
+      separators from preferences.json. */
   attach() {
     const item = this.doc.querySelector(MOD_IDS.map((id) => `.sineItem[mod-id="${id}"]`).join(", "));
-    const anchor = item?.querySelector("#zcci-anchor");
-    if (!anchor) return;
-    item.querySelector("#zcci-js-hint")?.setAttribute("hidden", "true");
-    if (anchor.nextElementSibling?.classList?.contains("zcci-list")) return;
-    this.list = html(this.doc, "div", "zcci-list");
-    anchor.after(this.list);
-    this.render();
+    if (!item) return;
+    let added = false;
+    const anchor = item.querySelector("#zcci-anchor");
+    if (anchor) {
+      item.querySelector("#zcci-js-hint")?.setAttribute("hidden", "true");
+      if (!anchor.nextElementSibling?.classList?.contains("zcci-list")) {
+        this.list = html(this.doc, "div", "zcci-list");
+        anchor.after(this.list);
+        added = true;
+      }
+    }
+    const dynamicAnchor = item.querySelector("#zcci-dynamic-anchor");
+    if (dynamicAnchor) {
+      item.querySelector("#zcci-dynamic-hint")?.setAttribute("hidden", "true");
+      if (!dynamicAnchor.nextElementSibling?.classList?.contains("zcci-dynamic")) {
+        this.dynamicList = html(this.doc, "div", "zcci-dynamic");
+        dynamicAnchor.after(this.dynamicList);
+        added = true;
+      }
+    }
+    if (added) this.render();
   }
 
   render() {
@@ -486,6 +1156,11 @@ class SettingsPageLayer {
     } catch (e) {
       console.error(LOG, "could not show the container list", e);
     }
+    try {
+      if (this.dynamicList?.isConnected) renderDynamic(this.doc, this.dynamicList);
+    } catch (e) {
+      console.error(LOG, "could not show the dynamic spaces", e);
+    }
   }
 
   unload() {
@@ -493,14 +1168,17 @@ class SettingsPageLayer {
     this.unloaded = true;
     try {
       this.observer?.disconnect();
+      this.win.removeEventListener("focus", this.onFocus);
       Services.prefs.removeObserver(PREF_MAP, this.prefObserver);
+      Services.prefs.removeObserver(PREF_DYNAMIC, this.prefObserver);
       for (const topic of IDENTITY_TOPICS) {
         try {
           Services.obs.removeObserver(this.identityObserver, topic);
         } catch {}
       }
-      this.doc.querySelectorAll(".zcci-list").forEach((el) => el.remove());
+      this.doc.querySelectorAll(".zcci-list, .zcci-dynamic").forEach((el) => el.remove());
       this.doc.querySelector("#zcci-js-hint")?.removeAttribute("hidden");
+      this.doc.querySelector("#zcci-dynamic-hint")?.removeAttribute("hidden");
       unloadUserSheet(this.win, this.sheetUri);
     } catch (e) {
       console.error(LOG, "unload failed", e);

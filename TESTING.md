@@ -146,6 +146,41 @@ Setup: in Sine's settings, turn on **Enable installing JS from unofficial source
 
 📸 `assets/picker-settings.png`, `assets/picker-context-menu.png` (optional)
 
+## 11. Dynamic spaces (JS layer, v0.3.0)
+
+Setup: JS allowed as in section 10. Containers A, B and C exist. Two spaces: **Dyn**, and **Plain** with container A as its Zen container. Browser Console open and filtered for `zen-better-containers`: no errors throughout.
+
+| # | Steps | Expected |
+|---|---|---|
+| 11.1 | Right-click **Dyn**'s icon in the space switcher → **Dynamic space**. | Submenu: **Ask which container for each new tab** (unticked), an **Allowed containers** caption, then **No container**, A, B, C, with A, B and C ticked. Ticking an item keeps the menu open. |
+| 11.2 | Give **Dyn** a Zen container (Zen's container item in the same menu), then tick **Ask which container…**. | Ticked. Zen's own container for **Dyn** is now "Default". |
+| 11.3 | In **Dyn**, press Ctrl+T. | A chooser in the middle of the window: "New tab in Dyn", a focused filter box, rows A, B, C, each with a colour dot, its icon (the custom icon if picked) and key hints 1–3. |
+| 11.4 | Type a few letters of B's name. | The list narrows; prefix matches above substring matches; key hints gone; top match highlighted. |
+| 11.5 | Enter, then type `example.com` in Zen's URL bar and press Enter. | example.com opens in a new tab in container B, in **Dyn**. |
+| 11.6 | Select that B tab, press Ctrl+T, then Enter, then Esc in the URL bar. | B was highlighted. After Esc, no tab opened. |
+| 11.7 | Select a tab of A in **Dyn**, click **+ New Tab**, press 3, submit a URL. | A was highlighted; 3 picked C; the URL opens in C. |
+| 11.8 | Ctrl+T, then Esc in the chooser. Ctrl+T, then click outside it. | Both times the chooser closes, with no tab and no URL bar. |
+| 11.9 | Double-click empty space in the tab list; middle-click it. | The chooser appears both times. |
+| 11.10 | Restart Zen. With **Dyn** active and no tab of an allowed container selected, Ctrl+T. | The container chosen last before the restart is highlighted. |
+| 11.11 | In **Plain**, Ctrl+T. | No chooser; the new tab is in A, as before. |
+| 11.12 | In **Dyn**: Ctrl+click a link on a page; right-click a link → Open Link in New Tab; long-press **+ New Tab** → pick a container; Ctrl+N. | No chooser for any of them. Links keep the page's container; the menu opens the picked container; the window opens normally. |
+| 11.13 | Open a private window, Ctrl+T, right-click the space. | No chooser; no **Dynamic space** item. |
+| 11.14 | Set `zen.urlbar.replace-newtab` = false. In **Dyn**, Ctrl+T, choose B. | A blank tab opens straight away in B. Reset the pref. |
+| 11.15 | Set `zen.workspaces.force-container-workspace` = true. In **Dyn**, Ctrl+T, choose A (the container of **Plain**), submit a URL. | The tab stays in **Dyn**. Reset the pref. |
+| 11.16 | In **Dyn**, press Ctrl+T twice quickly. | One chooser; the second press does nothing. |
+| 11.17 | Space menu: untick A, then try to untick B. | A unticks; B is disabled while only 2 remain. |
+| 11.18 | Untick **Ask which container…**, Ctrl+T. Then tick it again. | No chooser and no container. After re-ticking, the same allowed list is back. |
+| 11.19 | Mod settings → **Dynamic spaces**. | Hint gone; every space listed with its switch and allowed containers, matching the space menu. A change in one shows in the other. |
+| 11.20 | Allow only B and C in **Dyn**, then delete container C. | **Dyn** stops being dynamic; no errors. |
+| 11.21 | Allow 3 containers, delete one. | **Dyn** stays dynamic with the other 2. |
+| 11.22 | Rename a container, then Ctrl+T in **Dyn**. | The chooser shows the new name. |
+| 11.23 | Toggle another Sine mod off and on, then Ctrl+T in **Dyn**. | Exactly one chooser; one **Dynamic space** item in the space menu. |
+| 11.24 | Disable this mod in Sine, Ctrl+T in **Dyn**. Re-enable it. | Disabled: stock Zen (URL bar, no container). Re-enabled: the chooser is back without a restart. |
+| 11.25 | Close Glance on the last tab of **Dyn**; restart with an empty **Dyn** active. | Zen's own new-tab behaviour, with no chooser. |
+| 11.26 | Set `mod.zcci.dynamic` to `not json`, restart. | One console error; no space is dynamic; icons unaffected. Reset the pref. |
+
+📸 `assets/dynamic-chooser.png` (optional)
+
 ---
 
 ## If something doesn't render

@@ -6,6 +6,14 @@ Sine only offers an update when `updatedAt` in `theme.json` changes, so every re
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-01 (Milestone 3: dynamic spaces)
+
+### Added
+- **Dynamic spaces** (JS layer): a space with no fixed container, where Ctrl+T, **+ New Tab**, and double- or middle-clicking the tab list first ask which of the space's allowed containers to use.
+  - The container chooser filters as you type (prefix matches first), pre-highlights the current tab's container or the last one chosen in the space, and takes Enter, ↑/↓, 1–9 and Esc.
+  - Set up per space from the space's right-click menu (**Dynamic space**) or the new **Dynamic spaces** section of the mod's settings; stored in `mod.zcci.dynamic`.
+  - Marking a space dynamic sets Zen's own container for it to none. Deleted containers leave every allowed list; a space left with fewer than 2 stops being dynamic.
+
 ## [0.2.1] - 2026-12-01 (renamed to Zen Better Containers)
 
 ### Changed

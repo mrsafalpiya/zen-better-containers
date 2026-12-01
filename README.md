@@ -1,6 +1,11 @@
 # Zen Better Containers
 
-A [Zen Browser](https://zen-browser.app) mod that makes containers better. Today it gives each container its own icon image and shows it on every tab in that container. Coming next: spaces whose new tabs ask which container to use, and choosing the space and container for links opened from other apps.
+A [Zen Browser](https://zen-browser.app) mod that makes containers better:
+
+- **[Custom container icons](#custom-container-icons):** give each container its own icon image, shown on every tab in that container.
+- **[Dynamic spaces](#dynamic-spaces):** a space with no fixed container, where each new tab asks which of the space's containers to use.
+
+Coming next: choosing the space and container for links opened from other apps.
 
 > **Renamed:** this mod was called **Zen Container Custom Icon** (`mrsafalpiya/zen-container-custom-icon`). If you have it installed, Sine updates it in place and keeps all your settings and icons. Don't install it a second time under the new name: Sine would treat that as a separate mod.
 
@@ -16,6 +21,28 @@ Firefox only lets a container use one of 13 built-in icons (fingerprint, briefca
 - Never touches your containers or `containers.json`.
 
 Tested on Zen 1.25b (Firefox 161) on Windows 11. Linux and macOS should work the same.
+
+## Dynamic spaces
+
+Zen gives every new tab in a space that space's one container. A **dynamic space** asks instead. Press Ctrl+T, click **+ New Tab**, or double- or middle-click empty space in the tab list, and a small chooser opens in the middle of the window, listing the containers you allowed for that space.
+
+- **Type to filter.** Names that start with what you type come first, then names that contain it.
+- **Enter** opens the highlighted container. **↑/↓** move. **1–9** pick a row while the filter box is empty. **Esc** or a click outside cancels, and no tab opens.
+- **The likely container is already highlighted**, so most of the time you only press Enter: the current tab's container if it's in this space and allowed, otherwise the one you chose last time in this space (kept across restarts), otherwise the first allowed one.
+- With Zen's floating new-tab URL bar (on by default), the chooser comes first and the URL bar opens after it; what you type there opens in the chosen container. With that URL bar off, the chooser opens a blank tab in the chosen container.
+
+**Set it up** from the space's right-click menu → **Dynamic space**: tick **Ask which container for each new tab** and the containers to allow (**No container** is one of them). The same settings are in the mod's settings under **Dynamic spaces**. A dynamic space needs at least 2 allowed containers. Marking a space dynamic sets Zen's own container for it to none ("Default"); switching it off later doesn't bring the old one back.
+
+**When it doesn't ask:**
+- Links opened from a page (Ctrl+click, "Open Link in New Tab") keep their usual container.
+- **Open in New Container Tab**, and the container menu from long-pressing or right-clicking **+ New Tab**, open the container you pick there.
+- New windows and private windows open as usual.
+- Tabs Zen opens by itself (at startup in an empty space, after closing Glance on the last tab) get no container.
+- A typed URL that matches one of Zen's **Space routing** rules follows the rule.
+
+Tabs you open from the chooser stay in the dynamic space, even with Zen's `zen.workspaces.force-container-workspace` on.
+
+Needs Sine with JS allowed (see [Install](#with-sine-recommended)); there is no CSS-only version.
 
 ## Install
 
@@ -138,6 +165,7 @@ If a container has both a slot and a remap, the slot wins on its tabs.
 | `mod.zcci.id_1` … `mod.zcci.id_30` | Custom icon for the container with that ID | empty |
 | `mod.zcci.icon_<name>` | Replacement for a built-in icon (`fingerprint`, `briefcase`, `dollar`, `cart`, `vacation`, `gift`, `food`, `fruit`, `pet`, `tree`, `chill`, `circle`, `fence`) | empty |
 | `mod.zcci.map` | Written by the picker (container ID → copied file). Don't edit by hand. | empty |
+| `mod.zcci.dynamic` | Written by the dynamic space settings (per space: on/off, allowed containers, last choice). Don't edit by hand. | empty |
 
 Notes:
 - **Tint** uses the image's transparency as a stencil, so it suits icon-style images with transparent backgrounds. A photo becomes a solid square.
@@ -152,7 +180,8 @@ Notes:
 - **Turning containers off and on** (`privacy.userContext.enabled`) resets Firefox's containers to the defaults, and old IDs can be reused, so check your slots afterwards.
 - **30 slots** for the CSS-only setup. See [Find a container's ID](#1-find-a-containers-id). Picked icons have no limit.
 - **Picked icons stay on disk after uninstalling.** Delete `<profile>/chrome/zen-container-custom-icon/` yourself if you no longer want them.
-- **The picker needs JS allowed in Sine.** Manual installs and Zen's built-in Mods can't run it.
+- **The picker and dynamic spaces need JS allowed in Sine.** Manual installs and Zen's built-in Mods can't run them.
+- **A tab's container can't change once the tab exists** (a Firefox rule), which is why the chooser asks first.
 
 ## FAQ
 
