@@ -6,6 +6,8 @@ Sine only offers an update when `updatedAt` in `theme.json` changes, so every re
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-01 (Milestone 3: dynamic spaces)
+
 ### Added
 - **Dynamic spaces** (JS layer): a space with no fixed container, where Ctrl+T, **+ New Tab**, and double- or middle-clicking the tab list first ask which of the space's allowed containers to use.
   - The container chooser filters as you type (prefix matches first), pre-highlights the current tab's container or the last one chosen in the space, and takes Enter, ↑/↓, 1–9 and Esc.
