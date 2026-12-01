@@ -125,6 +125,15 @@ export const OPTIONS = [
       { label: "Hide", value: "hide" },
     ],
   },
+  // js/zcci.uc.mjs inserts the per-space settings right after this separator and
+  // hides the hint below. Dynamic spaces need the JS layer; there is no CSS fallback.
+  { type: "separator", id: "zcci-dynamic-anchor", label: "Dynamic spaces" },
+  {
+    type: "text",
+    id: "zcci-dynamic-hint",
+    label:
+      "A dynamic space asks which container to use for each new tab. It needs Sine's setting 'Enable installing JS from unofficial sources' turned on, then a restart of Zen.",
+  },
 ];
 
 export const slotPref = (id) => ({

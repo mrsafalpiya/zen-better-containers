@@ -110,6 +110,16 @@
   },
   {
     "type": "separator",
+    "id": "zcci-dynamic-anchor",
+    "label": "Dynamic spaces"
+  },
+  {
+    "type": "text",
+    "id": "zcci-dynamic-hint",
+    "label": "A dynamic space asks which container to use for each new tab. It needs Sine's setting 'Enable installing JS from unofficial sources' turned on, then a restart of Zen."
+  },
+  {
+    "type": "separator",
     "label": "Custom icon per container ID (value: url('file:///...'))"
   },
   {

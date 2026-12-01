@@ -1,7 +1,7 @@
 {
   "id": "zen-better-containers",
   "name": "Zen Better Containers",
-  "description": "Better containers for Zen: give each container its own icon image, shown on every tab in that container.",
+  "description": "Better containers for Zen: custom container icons, and dynamic spaces that ask which container to use for each new tab.",
   "homepage": "https://github.com/mrsafalpiya/zen-better-containers",
   "author": "mrsafalpiya",
   "version": "0.2.1",
@@ -18,6 +18,6 @@
   },
   "supportsUnload": true,
   "readme": "https://raw.githubusercontent.com/mrsafalpiya/zen-better-containers/main/README.md",
-  "tags": ["tabs", "containers", "icons"],
+  "tags": ["tabs", "containers", "icons", "spaces"],
   "fork": ["zen"]
 }
