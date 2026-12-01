@@ -1,12 +1,12 @@
 {
   "id": "zen-better-containers",
   "name": "Zen Better Containers",
-  "description": "Better containers for Zen: custom container icons, and dynamic spaces that ask which container to use for each new tab.",
+  "description": "Better containers for Zen: custom container icons, dynamic spaces that ask which container to use for each new tab, and a space chooser for links from other apps.",
   "homepage": "https://github.com/mrsafalpiya/zen-better-containers",
   "author": "mrsafalpiya",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "createdAt": "2026-11-30",
-  "updatedAt": "2026-12-01T13:34:24Z",
+  "updatedAt": "2026-12-01T13:44:13Z",
   "style": {
     "chrome": "chrome.css"
   },

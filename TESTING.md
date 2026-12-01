@@ -181,6 +181,33 @@ Setup: JS allowed as in section 10. Containers A, B and C exist. Two spaces: **D
 
 📸 `assets/dynamic-chooser.png` (optional)
 
+## 12. Links from other apps (JS layer, v0.4.0)
+
+Setup: as section 11 (spaces **Dyn**, dynamic with A, B, C allowed, and **Plain**, container A). On Windows, `start <url>` in a terminal opens a link "from another app". Browser Console open and filtered for `zen-better-containers`: no errors throughout.
+
+| # | Steps | Expected |
+|---|---|---|
+| 12.1 | Mod settings → **Links from other apps**. | A checkbox **Ask which space to open links from other apps in…**, unticked. Tick it. |
+| 12.2 | With Zen running and another app focused, open a link from it (e.g. `start https://example.com` in a terminal, or click a link in a mail app). | Zen comes to the front; a space chooser in the middle of the window: "Open link in which space?", the link's address below, the current space highlighted, every space listed with its emoji. |
+| 12.3 | Choose **Plain** (Enter or its number key). | Zen switches to **Plain**; the link opens there in container A and is selected. |
+| 12.4 | Open another link; choose **Dyn**. | A second chooser: "Open link in Dyn with which container?", the container last chosen in **Dyn** highlighted. Choosing B opens the link in **Dyn**, in B. |
+| 12.5 | Open a link; click somewhere else in Zen, then switch to another app and back. | The chooser is still open. |
+| 12.6 | Press Esc. | The chooser closes and the link isn't opened anywhere (no Little Window, no tab). |
+| 12.7 | Open three links quickly (e.g. `start https://a.example & start https://b.example & start https://c.example`). | Three choosers in turn; each link opens where chosen. |
+| 12.8 | Add a Space routing rule for `example.org` → **Plain**. Open `https://example.org` from another app. | No chooser; the rule's space is used. |
+| 12.9 | A rule that sends a site to a Little Window; open that site from another app. | No chooser; Little Window, as before. |
+| 12.10 | Delete every space but one; open a link. | No chooser; it opens in that space. Restore your spaces. |
+| 12.11 | Open a private window and focus it, then open a link from another app. | Zen sends it to a normal window, which shows the chooser. The private window never shows one. |
+| 12.12 | Two windows open. Open a link. | The chooser appears in the window Zen brings forward, once. |
+| 12.13 | Close the window that was opened first, then open a link. | The chooser still appears (in the remaining window). |
+| 12.14 | Quit Zen. Open a link from another app so Zen starts. | Usually the space chooser once Zen has started. If Zen's normal handling (Little Window) happens instead, note it: that's the known startup race. |
+| 12.15 | Have the new-tab chooser open in **Dyn** (Ctrl+T), then open a link from another app. | The space chooser appears after the new-tab chooser closes; the link isn't lost. |
+| 12.16 | Untick the setting; open a link. | Zen's normal handling (Little Window by default). |
+| 12.17 | Toggle another Sine mod off and on; open a link. | Exactly one chooser. |
+| 12.18 | Disable this mod in Sine; open a link. Re-enable it; open a link. | Disabled: Zen's normal handling. Re-enabled: the chooser again, without a restart. |
+
+📸 `assets/space-chooser.png` (optional)
+
 ---
 
 ## If something doesn't render

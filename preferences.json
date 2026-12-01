@@ -120,6 +120,16 @@
   },
   {
     "type": "separator",
+    "label": "Links from other apps"
+  },
+  {
+    "property": "mod.zcci.external_chooser",
+    "label": "Ask which space to open links from other apps in (and which container, for a dynamic space). A matching Space routing rule still decides first. Needs JS allowed in Sine.",
+    "type": "checkbox",
+    "defaultValue": false
+  },
+  {
+    "type": "separator",
     "label": "Custom icon per container ID (value: url('file:///...'))"
   },
   {

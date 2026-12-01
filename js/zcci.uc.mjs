@@ -8,6 +8,9 @@
 // - Dynamic spaces: in a space marked dynamic, a new blank tab first asks which of
 //   the space's allowed containers to use (the container chooser). Set up from the
 //   space's right-click menu or the mod's Sine settings.
+// - Links from other apps (opt-in): when no Space routing rule matches, ask which
+//   space to open the link in (the space chooser), then, for a dynamic space, which
+//   container.
 //
 // Rules this file keeps:
 // - One file. Sine keys unload callbacks by the calling file's URL and does not
@@ -31,7 +34,10 @@ const MOD_IDS = ["zen-better-containers", "zen-container-custom-icon"];
 const PREF_MAP = "mod.zcci.map";
 const PREF_DYNAMIC = "mod.zcci.dynamic";
 const NO_CONTAINER = "0";
+const PREF_EXTERNAL = "mod.zcci.external_chooser";
 const ORIGINAL = "__zcciOriginal"; // property a wrapper keeps its original method in
+const EXTERNAL_OWNER = "__zcciOwner"; // the layer that installed the external-link wrapper
+const EXTERNAL_ORIGINAL = "__zcciOriginalOpenExternal"; // Zen's own method, kept on the router
 const RES_ROOT = "zcci"; // resource://zcci/ -> the icon folder
 const EXTS = ["png", "svg", "webp", "ico"];
 const WIDGET_ID = "zcci-button";
@@ -344,6 +350,7 @@ const UI_CSS = `
 #zcci-chooser { --panel-padding: 0; }
 .zcci-chooser { width: 420px; display: flex; flex-direction: column; gap: 6px; padding: 8px; }
 .zcci-chooser-title { padding: 2px 6px; font-size: 0.9em; opacity: 0.75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zcci-chooser-detail { padding: 0 6px; font-size: 0.85em; opacity: 0.6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .zcci-chooser-input { font: inherit; font-size: 1.1em; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--arrowpanel-border-color, ThreeDShadow); background: var(--toolbar-field-background-color, Field); color: var(--toolbar-field-color, FieldText); outline: none; }
 .zcci-chooser-list { display: flex; flex-direction: column; max-height: 50vh; overflow-y: auto; }
 .zcci-option { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 6px; }
@@ -445,6 +452,39 @@ function containerOption(choice) {
   };
 }
 
+/** A space chooser option: the space's emoji (if it has one) and name. */
+function spaceOption(space) {
+  return {
+    id: space.uuid,
+    name: space.name,
+    render(doc, row) {
+      row.append(html(doc, "span", "zcci-option-emoji", space.emoji || "•"));
+    },
+  };
+}
+
+/** Whether a link from another app should get the space chooser: switched on, not
+    for a private window, and no Space routing rule matches it. routeUri tries the
+    rules first and falls back to the default external route only when none matches
+    (ZenSpaceRoutingManager.sys.mjs:601-620); we replace only that fallback. */
+function wantsSpaceChooser(router, uri, defaultWindow) {
+  if (!Services.prefs.getBoolPref(PREF_EXTERNAL, false)) return false;
+  if (!uri?.spec || !defaultWindow || defaultWindow.closed) return false;
+  if (PrivateBrowsingUtils.isWindowPrivate(defaultWindow)) return false;
+  if (!defaultWindow.gZenWorkspaces?.workspaceEnabled) return false;
+  return !router.getAllRoutes().some((route) => router.isRouteMatching(uri.spec, route));
+}
+
+/** Restore and focus a window so a prompt in it is seen. */
+function bringToFront(win) {
+  try {
+    if (win.windowState === win.STATE_MINIMIZED) win.restore();
+    win.focus();
+  } catch (e) {
+    console.error(LOG, "could not bring the window to the front", e);
+  }
+}
+
 /** A prompt in the middle of the window: a filter box over a list of options.
     open() resolves with the chosen option's id, or null if dismissed. */
 class Chooser {
@@ -466,6 +506,7 @@ class Chooser {
     panel.setAttribute("role", "dialog");
     const box = html(doc, "div", "zcci-chooser");
     this.titleEl = html(doc, "div", "zcci-chooser-title");
+    this.detailEl = html(doc, "div", "zcci-chooser-detail");
     this.input = html(doc, "input", "zcci-chooser-input");
     this.input.type = "text";
     this.input.placeholder = "Type to filter, Enter to open";
@@ -473,7 +514,7 @@ class Chooser {
     this.listEl = html(doc, "div", "zcci-chooser-list");
     this.listEl.id = "zcci-chooser-list";
     this.listEl.setAttribute("role", "listbox");
-    box.append(this.titleEl, this.input, this.listEl);
+    box.append(this.titleEl, this.detailEl, this.input, this.listEl);
     panel.append(box);
 
     this.input.addEventListener("input", () => this.refilter());
@@ -496,14 +537,25 @@ class Chooser {
     this.panel = panel;
   }
 
-  /** @param {{title: string, options: Array<{id, name, render}>, selectedId?: string}} */
-  open({ title, options, selectedId }) {
+  /**
+   * @param {object} spec
+   * @param {string} spec.title
+   * @param {string} [spec.detail] A second line, e.g. the link being opened.
+   * @param {Array<{id, name, render}>} spec.options
+   * @param {string} [spec.selectedId] Highlighted while the filter is empty.
+   * @param {boolean} [spec.sticky] Only Esc or a choice closes it, not a click
+   *   outside or a focus change (noautohide).
+   */
+  open({ title, detail, options, selectedId, sticky = false }) {
     if (this.isOpen) return Promise.resolve(null);
     if (!this.panel) this.build();
     this.options = options;
     this.preferredId = selectedId;
     this.result = null;
     this.titleEl.textContent = title;
+    this.detailEl.textContent = detail ?? "";
+    this.detailEl.hidden = !detail;
+    this.panel.setAttribute("noautohide", String(sticky));
     this.panel.setAttribute("aria-label", title);
     this.input.value = "";
     this.refilter();
@@ -573,7 +625,19 @@ class Chooser {
         this.finish(option.id);
       }
     }
-    // Escape: the panel closes itself, and popuphidden resolves with null.
+    if (event.key === "Escape") {
+      // Handled here too: a noautohide panel doesn't close on Escape by itself.
+      event.preventDefault();
+      this.panel.hidePopup(); // popuphidden resolves with null
+    }
+  }
+
+  /** Like open(), but waits for a chooser that's already open to close first. */
+  async openWhenFree(spec) {
+    while (this.isOpen) {
+      await new Promise((resolve) => this.panel.addEventListener("popuphidden", resolve, { once: true }));
+    }
+    return this.open(spec);
   }
 
   finish(id) {
@@ -675,6 +739,13 @@ class BrowserWindowLayer {
 
   async init() {
     const { win } = this;
+    // Before any await: a link that started Zen is opened once startup finishes
+    // (ZenSpaceRoutingManager.sys.mjs:430-474), and the wrapper should be there by then.
+    try {
+      this.installExternalHook();
+    } catch (e) {
+      console.error(LOG, "the space chooser for links from other apps is unavailable", e);
+    }
     // gBrowser exists when Sine runs us, but delayed startup may not have finished
     // (browser-init.js:423-424, 747-749).
     if (!win.gBrowserInit?.delayedStartupFinished) await win.delayedStartupPromise;
@@ -828,6 +899,161 @@ class BrowserWindowLayer {
     if (win.gZenWorkspaces.activeWorkspace !== pending.space) return null;
     this.pending = null;
     return pending.id;
+  }
+
+  // ---- Links from other apps ---------------------------------------------------------
+
+  /**
+   * Every link from another app reaches gZenSpaceRoutingManager.openExternalUriInLittleWindow
+   * once Zen is ready, both while it runs (handleExternalUri) and when the link
+   * started Zen (openExternalUrisAfterStartup); returning true means "taken, open
+   * nothing else" (ZenSpaceRoutingManager.sys.mjs:377-474;
+   * BrowserContentHandler-sys-mjs.patch, handURIToExistingBrowser hunk). The router is
+   * one module shared by all windows, so one window owns the wrapper and hands it
+   * on when it unloads. Zen's own method is kept on the router, so a wrapper from
+   * a closed window can always be replaced.
+   */
+  installExternalHook() {
+    const { win } = this;
+    if (this.ownsExternalHook || PrivateBrowsingUtils.isWindowPrivate(win)) return;
+    const router = win.gZenSpaceRoutingManager;
+    if (typeof router?.openExternalUriInLittleWindow !== "function") return;
+    try {
+      const owner = router.openExternalUriInLittleWindow[EXTERNAL_OWNER];
+      if (owner && owner !== this && !owner.unloaded && !owner.win.closed) return;
+    } catch {
+      // The owner's window is gone (dead wrapper): take over.
+    }
+    const original = router[EXTERNAL_ORIGINAL] ?? router.openExternalUriInLittleWindow;
+    router[EXTERNAL_ORIGINAL] = original;
+    const layer = this;
+    const wrapper = function zcciOpenExternalUri(uri, defaultWindow, principal) {
+      try {
+        if (!layer.unloaded && wantsSpaceChooser(this, uri, defaultWindow)) {
+          layer.queueExternalLink(uri, defaultWindow, principal);
+          return true;
+        }
+      } catch (e) {
+        console.error(LOG, "could not take a link from another app", e);
+      }
+      return original.apply(this, arguments);
+    };
+    wrapper[EXTERNAL_OWNER] = this;
+    router.openExternalUriInLittleWindow = wrapper;
+    this.ownsExternalHook = true;
+    this.externalQueue = Promise.resolve();
+    // Sine's unload callback may not run when a window closes; this always does.
+    this.onWindowUnload = () => this.releaseExternalHook();
+    win.addEventListener("unload", this.onWindowUnload, { once: true });
+  }
+
+  /** Put Zen's method back and let another window running the mod take over. */
+  releaseExternalHook() {
+    if (!this.ownsExternalHook) return;
+    this.ownsExternalHook = false;
+    const { win } = this;
+    try {
+      win.removeEventListener("unload", this.onWindowUnload);
+      const router = win.gZenSpaceRoutingManager;
+      if (router?.openExternalUriInLittleWindow?.[EXTERNAL_OWNER] === this) {
+        router.openExternalUriInLittleWindow = router[EXTERNAL_ORIGINAL];
+      }
+      const heir = [...Services.wm.getEnumerator("navigator:browser")].find(
+        (w) => w !== win && !w.closed && typeof w.__zcci?.installExternalHook === "function" && !w.__zcci.unloaded,
+      );
+      heir?.__zcci.installExternalHook();
+    } catch (e) {
+      console.error(LOG, "could not hand over links from other apps", e);
+    }
+  }
+
+  /** One chooser per link, one link at a time, shown in the window Zen picked. */
+  queueExternalLink(uri, defaultWindow, principal) {
+    this.externalQueue = this.externalQueue
+      .then(() => {
+        let target = this;
+        try {
+          const other = defaultWindow.__zcci;
+          if (other !== this && !defaultWindow.closed && !other?.unloaded && other?.openExternalLink) target = other;
+        } catch {}
+        return target.openExternalLink(uri, principal);
+      })
+      .catch((e) => console.error(LOG, "could not open a link from another app", e));
+  }
+
+  /** Ask for a space, then (in a dynamic space) a container, and open the link there.
+      Esc at either step drops the link, as asked for. */
+  async openExternalLink(uri, principal) {
+    const { win } = this;
+    const spec = uri.spec;
+    try {
+      const zw = win.gZenWorkspaces;
+      this.chooser ??= new Chooser(win);
+      bringToFront(win);
+      const spaces = listSpaces() ?? [];
+      // With only one space there's nothing to ask.
+      let uuid = spaces.length === 1 ? spaces[0].uuid : zw.activeWorkspace;
+      if (spaces.length > 1) {
+        uuid = await this.chooser.openWhenFree({
+          title: "Open link in which space?",
+          detail: spec,
+          options: spaces.map(spaceOption),
+          selectedId: zw.activeWorkspace,
+          sticky: true,
+        });
+        if (uuid === null || this.unloaded) return;
+      }
+      const space = zw.getWorkspaceFromId(uuid);
+      if (!space) throw new Error(`no space ${uuid}`);
+
+      let userContextId = space.containerTabId ?? 0;
+      const entry = readDynamic()[uuid];
+      if (isDynamic(entry)) {
+        const choices = allowedChoices(entry);
+        let id = choices.length === 1 ? choices[0].id : null;
+        if (id === null) {
+          id = await this.chooser.openWhenFree({
+            title: `Open link in ${space.name || "this space"} with which container?`,
+            detail: spec,
+            options: choices.map(containerOption),
+            // No "current tab" for a link from another app: the last choice here.
+            selectedId: choices.some((c) => c.id === entry.last) ? entry.last : choices[0].id,
+            sticky: true,
+          });
+          if (id === null || this.unloaded) return;
+        }
+        updateSpace(uuid, (e) => {
+          e.last = id;
+        });
+        userContextId = Number(id);
+      }
+      await this.openInSpace(spec, uuid, userContextId, principal);
+    } catch (e) {
+      // Never lose a link to a bug here: open it the plain way in the current space.
+      console.error(LOG, "space chooser failed; opening the link in the current space", e);
+      win.openTrustedLinkIn(spec, "tab", { fromExternal: true, triggeringPrincipal: principal });
+    }
+  }
+
+  /** Open a tab in a space and show it, the way Zen routes a tab to a space
+      (ZenSpaceRoutingManager.sys.mjs:555-587). skipRoute: the routing rules have
+      already had their say. */
+  async openInSpace(spec, uuid, userContextId, principal) {
+    const { win } = this;
+    const zw = win.gZenWorkspaces;
+    const gb = win.gBrowser;
+    const tab = gb.addTab(spec, {
+      triggeringPrincipal: principal ?? Services.scriptSecurityManager.getSystemPrincipal(),
+      userContextId,
+      skipRoute: true,
+    });
+    if (!tab) return;
+    if (tab.getAttribute("zen-workspace-id") !== uuid) zw.moveTabToWorkspace(tab, uuid);
+    if (zw.activeWorkspace !== uuid) {
+      zw.lastSelectedWorkspaceTabs[uuid] = tab;
+      await zw.changeWorkspaceWithID(uuid);
+    }
+    if (gb.selectedTab !== tab) gb.selectedTab = tab;
   }
 
   /** "Dynamic space" submenu in the space's right-click menu (popups.inc:13-40). */
@@ -1045,6 +1271,7 @@ class BrowserWindowLayer {
       this.panel?.remove();
       for (const undo of this.unwraps ?? []) undo();
       this.unwraps = null;
+      this.releaseExternalHook();
       this.pending = null;
       this.urlbarObserver?.disconnect();
       this.chooser?.destroy();
