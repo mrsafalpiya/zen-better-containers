@@ -1,5 +1,5 @@
-// Zen Container Custom Icon: optional JS layer (Sine .uc.mjs).
-// https://github.com/mrsafalpiya/zen-container-custom-icon
+// Zen Better Containers: optional JS layer (Sine .uc.mjs).
+// https://github.com/mrsafalpiya/zen-better-containers
 //
 // Adds a picker for custom icons by container name (tab context menu, a toolbar
 // button, and a section in the mod's Sine settings), copies the chosen image into
@@ -17,13 +17,16 @@
 //
 // Sources for every API used are in docs/selectors.md ("JS layer").
 
-const MOD_ID = "zen-container-custom-icon";
+// Sine keeps the id a mod was first installed under, so installs from before the
+// rename still use the old one (Sine manager.sys.mjs:598). Internal names stay
+// "zcci" for the same reason (docs/adr/0002).
+const MOD_IDS = ["zen-better-containers", "zen-container-custom-icon"];
 const PREF_MAP = "mod.zcci.map";
 const RES_ROOT = "zcci"; // resource://zcci/ -> the icon folder
 const EXTS = ["png", "svg", "webp", "ico"];
 const WIDGET_ID = "zcci-button";
 const HTML_NS = "http://www.w3.org/1999/xhtml";
-const LOG = "[zen-container-custom-icon]";
+const LOG = "[zen-better-containers]";
 const IDENTITY_TOPICS = [
   "contextual-identity-created",
   "contextual-identity-updated",
@@ -36,7 +39,7 @@ const { ContextualIdentityService: CIS } = ChromeUtils.importESModule(
   "moz-src:///toolkit/components/contextualidentity/ContextualIdentityService.sys.mjs",
 );
 
-const ICON_DIR = PathUtils.join(PathUtils.profileDir, "chrome", MOD_ID);
+const ICON_DIR = PathUtils.join(PathUtils.profileDir, "chrome", "zen-container-custom-icon");
 
 // ---- Shared model --------------------------------------------------------------
 
@@ -467,7 +470,7 @@ class SettingsPageLayer {
 
   /** Our section goes right after the `zcci-anchor` separator from preferences.json. */
   attach() {
-    const item = this.doc.querySelector(`.sineItem[mod-id="${MOD_ID}"]`);
+    const item = this.doc.querySelector(MOD_IDS.map((id) => `.sineItem[mod-id="${id}"]`).join(", "));
     const anchor = item?.querySelector("#zcci-anchor");
     if (!anchor) return;
     item.querySelector("#zcci-js-hint")?.setAttribute("hidden", "true");

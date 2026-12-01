@@ -1,6 +1,10 @@
-# Zen Container Custom Icon
+# Zen Better Containers
 
-A [Zen Browser](https://zen-browser.app) mod that gives each container its own icon image and shows it on every tab in that container.
+A [Zen Browser](https://zen-browser.app) mod that makes containers better. Today it gives each container its own icon image and shows it on every tab in that container. Coming next: spaces whose new tabs ask which container to use, and choosing the space and container for links opened from other apps.
+
+> **Renamed:** this mod was called **Zen Container Custom Icon** (`mrsafalpiya/zen-container-custom-icon`). If you have it installed, Sine updates it in place and keeps all your settings and icons. Don't install it a second time under the new name: Sine would treat that as a separate mod.
+
+## Custom container icons
 
 Firefox only lets a container use one of 13 built-in icons (fingerprint, briefcase, dollar, …). Extensions can't change that: `browser.contextualIdentities` rejects any icon outside that list. This mod draws your own image instead, from the browser's own stylesheet.
 
@@ -21,7 +25,7 @@ Tested on Zen 1.25b (Firefox 161) on Windows 11. Linux and macOS should work the
 2. Open Zen's settings, click **Mods**, and paste this into Sine's install box:
 
    ```
-   mrsafalpiya/zen-container-custom-icon
+   mrsafalpiya/zen-better-containers
    ```
 
 3. The mod's settings appear under it in the same page.
@@ -153,7 +157,7 @@ Notes:
 ## FAQ
 
 **I don't see "Container icon" in the tab menu, or the Container icons section.**
-Turn on Sine's **Enable installing JS from unofficial sources** and restart Zen. Errors from the script show in the Browser Console (`Ctrl+Shift+J`) tagged `[zen-container-custom-icon]`.
+Turn on Sine's **Enable installing JS from unofficial sources** and restart Zen. Errors from the script show in the Browser Console (`Ctrl+Shift+J`) tagged `[zen-better-containers]`.
 
 **My icon (from a slot) doesn't show.**
 1. The value must be a full `url("file:///…")`, with quotes and forward slashes.
@@ -165,7 +169,7 @@ Turn on Sine's **Enable installing JS from unofficial sources** and restart Zen.
 The slot is switched on but the image didn't load: usually a typo in the path, or a missing `url(…)`.
 
 **Does it work with other mods like Nebula?**
-It only adds rules for container tabs and draws with pseudo-elements, so it shouldn't conflict. If it does, please [open an issue](https://github.com/mrsafalpiya/zen-container-custom-icon/issues/new?template=bug_report.md).
+It only adds rules for container tabs and draws with pseudo-elements, so it shouldn't conflict. If it does, please [open an issue](https://github.com/mrsafalpiya/zen-better-containers/issues/new?template=bug_report.md).
 
 **Can it change the icons in the container list in settings?**
 No; see [Known limits](#known-limits). Use the mod's own **Container icons** section instead.

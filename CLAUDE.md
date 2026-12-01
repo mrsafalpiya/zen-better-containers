@@ -1,10 +1,10 @@
-# zen-container-custom-icon
+# zen-better-containers
 
 ## Agent skills
 
 ### Issue tracker
 
-Issues are tracked in GitHub Issues for mrsafalpiya/zen-container-custom-icon, using the `gh` CLI. See `docs/agents/issue-tracker.md`.
+Issues are tracked in GitHub Issues for mrsafalpiya/zen-better-containers, using the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
