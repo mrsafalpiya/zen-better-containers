@@ -6,6 +6,12 @@ Sine only offers an update when `updatedAt` in `theme.json` changes, so every re
 
 ## [Unreleased]
 
+### Added
+- **Space chooser for links from other apps** (JS layer, opt-in with `mod.zcci.external_chooser`): when no Space routing rule matches, the Zen window comes forward and asks which space to open the link in, then, for a dynamic space, which container (pre-highlighting the last one chosen there).
+  - Replaces Zen's fallback for unmatched links (the Little Window by default); Space routing rules still win.
+  - Esc drops the link; clicks elsewhere and app switches don't close the chooser. One chooser per link when several arrive. No question when there's only one space.
+  - A link that starts Zen gets it too, unless the script loads after Zen has finished starting (then Zen's normal handling).
+
 ## [0.3.0] - 2026-12-01 (Milestone 3: dynamic spaces)
 
 ### Added

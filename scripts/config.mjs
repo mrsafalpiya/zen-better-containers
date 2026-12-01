@@ -134,6 +134,14 @@ export const OPTIONS = [
     label:
       "A dynamic space asks which container to use for each new tab. It needs Sine's setting 'Enable installing JS from unofficial sources' turned on, then a restart of Zen.",
   },
+  { type: "separator", label: "Links from other apps" },
+  {
+    property: `${PREFIX}.external_chooser`,
+    label:
+      "Ask which space to open links from other apps in (and which container, for a dynamic space). A matching Space routing rule still decides first. Needs JS allowed in Sine.",
+    type: "checkbox",
+    defaultValue: false,
+  },
 ];
 
 export const slotPref = (id) => ({

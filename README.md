@@ -4,8 +4,7 @@ A [Zen Browser](https://zen-browser.app) mod that makes containers better:
 
 - **[Custom container icons](#custom-container-icons):** give each container its own icon image, shown on every tab in that container.
 - **[Dynamic spaces](#dynamic-spaces):** a space with no fixed container, where each new tab asks which of the space's containers to use.
-
-Coming next: choosing the space and container for links opened from other apps.
+- **[Links from other apps](#links-from-other-apps):** choose the space, and in a dynamic space the container, for a link opened from your mail app, chat app or terminal.
 
 > **Renamed:** this mod was called **Zen Container Custom Icon** (`mrsafalpiya/zen-container-custom-icon`). If you have it installed, Sine updates it in place and keeps all your settings and icons. Don't install it a second time under the new name: Sine would treat that as a separate mod.
 
@@ -43,6 +42,22 @@ Zen gives every new tab in a space that space's one container. A **dynamic space
 Tabs you open from the chooser stay in the dynamic space, even with Zen's `zen.workspaces.force-container-workspace` on.
 
 Needs Sine with JS allowed (see [Install](#with-sine-recommended)); there is no CSS-only version.
+
+## Links from other apps
+
+Off by default. Turn on **Ask which space to open links from other apps in** in the mod's settings (under **Links from other apps**).
+
+When another app opens a link in Zen, the Zen window comes to the front and a **space chooser** asks which space to open it in. It lists every space, highlights the current one, and shows the link's address at the top. It filters as you type and takes the same keys as the container chooser.
+
+- **A normal space:** the link opens there, in that space's container.
+- **A dynamic space:** the container chooser follows, with the container you last chose in that space highlighted.
+- **Only one space:** no question; the link opens there.
+- **Esc** cancels and the link isn't opened. Clicking elsewhere or switching apps does **not** close the chooser, so a link is never lost by accident.
+- **Several links at once:** one chooser per link, one after another.
+
+Your **Space routing** rules still come first: a link that matches a rule goes where the rule says, with no chooser. The chooser replaces only Zen's fallback for links no rule matches (by default the Little Window).
+
+Needs Sine with JS allowed. Private windows never ask.
 
 ## Install
 
@@ -165,6 +180,7 @@ If a container has both a slot and a remap, the slot wins on its tabs.
 | `mod.zcci.id_1` … `mod.zcci.id_30` | Custom icon for the container with that ID | empty |
 | `mod.zcci.icon_<name>` | Replacement for a built-in icon (`fingerprint`, `briefcase`, `dollar`, `cart`, `vacation`, `gift`, `food`, `fruit`, `pet`, `tree`, `chill`, `circle`, `fence`) | empty |
 | `mod.zcci.map` | Written by the picker (container ID → copied file). Don't edit by hand. | empty |
+| `mod.zcci.external_chooser` | Ask which space (and, for a dynamic space, which container) for links from other apps | off |
 | `mod.zcci.dynamic` | Written by the dynamic space settings (per space: on/off, allowed containers, last choice). Don't edit by hand. | empty |
 
 Notes:
@@ -182,6 +198,7 @@ Notes:
 - **Picked icons stay on disk after uninstalling.** Delete `<profile>/chrome/zen-container-custom-icon/` yourself if you no longer want them.
 - **The picker and dynamic spaces need JS allowed in Sine.** Manual installs and Zen's built-in Mods can't run them.
 - **A tab's container can't change once the tab exists** (a Firefox rule), which is why the chooser asks first.
+- **A link that starts Zen** usually gets the space chooser, but if the mod's script loads after Zen has finished starting, that one link gets Zen's normal handling instead (Space routing or the Little Window). Links opened while Zen is running always get it.
 
 ## FAQ
 
