@@ -1,6 +1,6 @@
-# Zen Container Custom Icon
+# Zen Better Containers
 
-A Zen Browser mod that lets each container show a user-chosen image instead of (or alongside) its built-in glyph.
+A Zen Browser mod that improves containers: a user-chosen image for each container, spaces whose new tabs ask which container to use, and a choice of space and container for links from other apps.
 
 ## Language
 
@@ -17,7 +17,7 @@ The user's own image file assigned to one container.
 _Avoid_: icon image, container image, icon (ambiguous)
 
 **Picked icon**:
-A custom icon chosen by container name in the mod's own picker and kept in the mod's icon folder; it takes precedence over a slot and an icon remap.
+A custom icon chosen by container name in the mod's own icon picker and kept in the mod's icon folder; it takes precedence over a slot and an icon remap.
 _Avoid_: mapped icon, JS icon
 
 **Slot**:
@@ -39,6 +39,42 @@ _Avoid_: overlay, corner icon
 **Container line**:
 The coloured bar drawn on a tab to show its container's colour.
 _Avoid_: indicator, context line, default container indicator
+
+**Space**:
+A Zen space: a named group of tabs the user switches between in the sidebar.
+_Avoid_: workspace (except when naming the Zen code that uses that word)
+
+**Default container**:
+The one container a space gives every new tab in it.
+_Avoid_: space container, workspace container
+
+**Dynamic space**:
+A space with no default container, where each new blank tab asks which of its allowed containers to use.
+_Avoid_: dynamic container, true dynamic container, container-per-tab space
+
+**Allowed containers**:
+The containers a dynamic space offers when a new tab is opened in it; set per space, and may include "No container".
+_Avoid_: container list, selected containers
+
+**Container chooser**:
+The prompt that asks which allowed container a new tab should open in, filtered as the user types, with the most likely container already highlighted.
+_Avoid_: container picker, container menu (the icon picker is a different thing)
+
+**Space chooser**:
+The prompt that asks which space a link opened from another app should open in.
+_Avoid_: space picker, workspace selector
+
+**External link**:
+A link opened in Zen from another app (mail client, chat app, terminal), not from a page or the browser's own UI.
+_Avoid_: outside link, OS link
+
+**Space routing**:
+Zen's own rules that send links from other apps to a particular space; a matching rule wins over the space chooser.
+_Avoid_: link routing, routes
+
+**Little Window**:
+Zen's small floating window where it opens links from other apps when no space routing rule matches; the space chooser replaces it.
+_Avoid_: popup window, mini window
 
 **Silhouette tint**:
 Drawing a custom icon as a single-colour shape filled with its container's colour, using only the image's transparency.

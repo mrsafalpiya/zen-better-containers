@@ -29,8 +29,8 @@ const check = process.argv.includes("--check");
 const cssVar = (property) => `--${property.replaceAll(".", "-")}`;
 
 const BANNER = `/*
- * Zen Container Custom Icon
- * https://github.com/mrsafalpiya/zen-container-custom-icon
+ * Zen Better Containers
+ * https://github.com/mrsafalpiya/zen-better-containers
  *
  * GENERATED FILE: do not edit. Edit src/*.css or scripts/config.mjs,
  * then run \`node scripts/build.mjs\`.

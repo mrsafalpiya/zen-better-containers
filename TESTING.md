@@ -8,7 +8,7 @@ Last full pass: v0.2.0 (sections 1–10) on Zen 1.25b, Windows 11, 2026-11-30.
 
 ## Setup (once)
 
-1. Install the branch under test with Sine: `mrsafalpiya/zen-container-custom-icon/tree/<branch>` (for v0.1.0: `tree/milestone-1`).
+1. Install the branch under test with Sine: `mrsafalpiya/zen-better-containers/tree/<branch>` (for v0.1.0: `tree/milestone-1`).
 2. Make a folder **with a space in its name**, e.g. `C:\Users\<you>\Pictures\Zen Icons\`, and put in it:
    - `work.png`: a PNG with a transparent background;
    - `bank.svg`: a multi-coloured SVG;
@@ -120,7 +120,7 @@ Record each result as ✅ / ❌ plus a note. For ❌, see [If something doesn't 
 
 ## 10. Pick icons by name (JS layer, v0.2.0)
 
-Setup: in Sine's settings, turn on **Enable installing JS from unofficial sources**, then restart Zen. Keep the Browser Console (`Ctrl+Shift+J`) open and filter for `zen-container-custom-icon`: there should be no errors throughout.
+Setup: in Sine's settings, turn on **Enable installing JS from unofficial sources**, then restart Zen. Keep the Browser Console (`Ctrl+Shift+J`) open and filter for `zen-better-containers`: there should be no errors throughout.
 
 | # | Steps | Expected |
 |---|---|---|
@@ -163,6 +163,6 @@ These are the riskiest assumptions, most likely first. Open the Browser Toolbox 
 7. **After-title icon appears at the far end, after the close button.** Something else set `order` on `.tab-content` children; check the Rules view of `.tab-label-container` for `order`.
 8. **Tint shows a solid square.** The image has no transparency; expected. A blank box means `mask` failed: check the console.
 9. **Remaps don't show in menus.** Select a menu item (`menuitem[data-usercontextid]`) and check `--identity-icon` in Computed: it should come from this mod's `!important` rule.
-10. **(JS) Nothing from the picker appears.** Check `sine.allow-unsafe-js` is true, then the Browser Console for `[zen-container-custom-icon]` errors. In the Inspector, `:root` of a browser window should list a `data:text/css…` user sheet in the Style Editor.
+10. **(JS) Nothing from the picker appears.** Check `sine.allow-unsafe-js` is true, then the Browser Console for `[zen-better-containers]` errors. In the Inspector, `:root` of a browser window should list a `data:text/css…` user sheet in the Style Editor.
 11. **(JS) Picked icon doesn't load.** Open `resource://zcci/<ID>.<ext>` in a new tab. If it fails, the resource mapping wasn't registered: look for an init error.
 12. **(JS) Settings section missing.** Inspect the mod's settings dialog for `#zcci-anchor`. If Sine renamed its classes (`.sineItem[mod-id]`, `.sineItemPreferenceDialogContent`), the section can't find its place.

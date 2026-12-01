@@ -6,6 +6,13 @@ Sine only offers an update when `updatedAt` in `theme.json` changes, so every re
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-01 (renamed to Zen Better Containers)
+
+### Changed
+- Renamed from Zen Container Custom Icon to **Zen Better Containers**; the repo is now `mrsafalpiya/zen-better-containers` (the old address redirects). Upcoming releases add more container features.
+- Existing installs update in place and keep every setting and picked icon: prefs stay `mod.zcci.*` and picked icons stay in `<profile>/chrome/zen-container-custom-icon/` (see `docs/adr/0002-keep-zcci-internal-identifiers-after-rename.md`).
+- Browser Console messages are now tagged `[zen-better-containers]`.
+
 ## [0.2.0] - 2026-11-30 (Milestone 2: pick icons by name)
 
 ### Added
